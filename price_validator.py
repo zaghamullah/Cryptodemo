@@ -1,6 +1,7 @@
 """
-Price Validator - Fetches prices from multiple exchanges and validates consistency.
-Returns average price only if sources agree within 0.5% deviation.
+Price Validator - Multi-source price validation for accuracy.
+Fetches prices from Binance, Binance Vision, and CoinGecko.
+Returns validated average price only if sources agree within 0.5%.
 """
 import json
 import urllib.request
@@ -67,7 +68,6 @@ class PriceValidator:
             return list(prices.values())[0]
         
         avg_price = sum(prices.values()) / len(prices)
-        
         valid_prices = [p for p in prices.values() 
                        if abs(p - avg_price) / avg_price <= self.max_deviation]
         
@@ -81,7 +81,6 @@ class PriceValidator:
         price = self.get_validated_price(symbol)
         return price if price is not None else fallback_price
 
-# Global instance
 _validator = PriceValidator()
 
 def get_validated_price(symbol):
