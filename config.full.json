@@ -60,7 +60,7 @@
   "risk_management": {
     "max_open": 6,
     "max_same_side": 4,
-    "max_sl_pct": 4.0,
+    "max_sl_pct": 1.5,
     "max_alerts_per_run": 15,
     "cautious_mode": {
       "enabled": true,
@@ -119,70 +119,22 @@
     "tp_buffer": 0.15
   },
   "concepts": {
-    "rsi": {
-      "enabled": true,
-      "weight": 1.0
-    },
-    "macd": {
-      "enabled": true,
-      "weight": 1.0
-    },
-    "divergence": {
-      "enabled": true,
-      "weight": 1.0
-    },
-    "ema_trend": {
-      "enabled": true,
-      "weight": 1.0
-    },
-    "cross": {
-      "enabled": true,
-      "weight": 1.0
-    },
-    "trendline": {
-      "enabled": true,
-      "weight": 1.0
-    },
-    "bollinger": {
-      "enabled": true,
-      "weight": 1.0
-    },
-    "support_resistance": {
-      "enabled": true,
-      "weight": 1.0
-    },
-    "volume": {
-      "enabled": true,
-      "weight": 1.0
-    },
-    "taker_ratio": {
-      "enabled": true,
-      "weight": 1.0
-    },
-    "candle_patterns": {
-      "enabled": true,
-      "weight": 1.0
-    },
-    "liquidity_sweep": {
-      "enabled": true,
-      "weight": 1.0
-    },
-    "bos_choch": {
-      "enabled": true,
-      "weight": 1.0
-    },
-    "fvg": {
-      "enabled": true,
-      "weight": 1.0
-    },
-    "order_block": {
-      "enabled": true,
-      "weight": 1.0
-    },
-    "premium_discount": {
-      "enabled": true,
-      "weight": 1.0
-    }
+    "rsi": {"enabled": true, "weight": 1.0},
+    "macd": {"enabled": true, "weight": 1.0},
+    "divergence": {"enabled": true, "weight": 1.0},
+    "ema_trend": {"enabled": true, "weight": 1.0},
+    "cross": {"enabled": true, "weight": 1.0},
+    "trendline": {"enabled": true, "weight": 1.0},
+    "bollinger": {"enabled": true, "weight": 1.0},
+    "support_resistance": {"enabled": true, "weight": 1.0},
+    "volume": {"enabled": true, "weight": 1.0},
+    "taker_ratio": {"enabled": true, "weight": 1.0},
+    "candle_patterns": {"enabled": true, "weight": 1.0},
+    "liquidity_sweep": {"enabled": true, "weight": 1.0},
+    "bos_choch": {"enabled": true, "weight": 1.0},
+    "fvg": {"enabled": true, "weight": 1.0},
+    "order_block": {"enabled": true, "weight": 1.0},
+    "premium_discount": {"enabled": true, "weight": 1.0}
   },
   "logging": {
     "keep_deliveries": 100
