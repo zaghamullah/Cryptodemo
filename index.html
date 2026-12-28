@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0f1620">
 <title>JTech Crypto Signals</title>
 <style>
-:root{--bg:#edf0f3;--pn:#fff;--ink:#16202e;--mut:#667385;--ln:#d5dbe3;--pos:#0e8a86;--neg:#c2432f;--gold:#a8741a}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1620;--pn:#17212e;--ink:#e8edf3;--mut:#93a1b3;--ln:#263344;--pos:#35c4be;--neg:#f0705b;--gold:#e3b04b}}
+:root{--bg:#edf0f3;--pn:#fff;--ink:#16202e;--mut:#667385;--ln:#d5dbe3;--pos:#0e8a86;--neg:#c2432f;--gold:#a8741a;--curr:#ff9800}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1620;--pn:#17212e;--ink:#e8edf3;--mut:#93a1b3;--ln:#263344;--pos:#35c4be;--neg:#f0705b;--gold:#e3b04b;--curr:#ff9800}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;padding:env(safe-area-inset-top) 0 80px}
@@ -27,12 +27,12 @@ nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;c
 nav button.on{color:var(--ink);border-color:var(--ink)}
 button:focus-visible{outline:2px solid var(--pos);outline-offset:2px}
 h2{font-size:14px;margin:14px 0 6px;color:var(--mut);font-weight:600}
-.row{display:block;width:100%;text-align:left;background:var(--pn);border:1px solid var(--ln);border-left-width:5px;border-radius:8px;padding:10px 12px;margin:0 0 7px;color:inherit;font:inherit;cursor:pointer}
+.row{display:block;width:100%;text-align:left;background:var(--pn);border:1px solid var(--ln);border-left-width:5px;border-radius:8px;padding:10px 12px;margin:0 0 7px;color:inherit;font:inherit;cursor:pointer;position:relative}
 .row.buy{border-left-color:var(--pos)}.row.sell{border-left-color:var(--neg)}.row.off{opacity:.62}
 .r1{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .r1 b{font-size:16px}.r2{color:var(--mut);font-size:12.5px;margin-top:3px}
 .tag{font-size:12px;font-weight:700;padding:1px 7px;border-radius:5px;margin-left:6px;border:1px solid currentColor}
-.tag.buy{color:var(--pos)}.tag.sell{color:var(--neg)}.tag.GREAT{color:var(--gold)}.tag.GOOD{color:var(--mut)}
+.tag.buy{color:var(--pos)}.tag.sell{color:var(--neg)}.tag.GREAT{color:var(--gold)}.tag.GOOD{color:var(--mut)}.tag.MANUAL{color:var(--curr)}
 .ps{color:var(--pos)}.nt{color:var(--neg)}
 .bar{height:7px;background:var(--ln);border-radius:4px;margin-top:6px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--pos)}.bar.sell i{background:var(--neg)}
@@ -58,7 +58,23 @@ canvas{width:100%;height:250px;background:var(--pn);border:1px solid var(--ln);b
 .lad .ok{color:var(--pos);border-color:var(--pos)}.lad .bad{color:var(--neg);border-color:var(--neg)}
 ul{margin:4px 0;padding-left:18px}li{margin:2px 0}
 .note{color:var(--mut);font-size:12px;margin-top:14px}
-.nb{position:fixed;bottom:0;left:0;right:0;z-index:4;display:flex;background:var(--pn);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}.nb a{flex:1;text-align:center;padding:12px 0;color:var(--mut);text-decoration:none;font-weight:600;font-size:13.5px}.nb a.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--ink)}
+.nb{position:fixed;bottom:0;left:0;right:0;z-index:4;display:flex;background:var(--pn);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+.nb a{flex:1;text-align:center;padding:12px 0;color:var(--mut);text-decoration:none;font-weight:600;font-size:13.5px}
+.nb a.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--ink)}
+.close-btn{background:var(--neg);color:#fff;border:none;border-radius:4px;padding:4px 10px;font-size:12px;cursor:pointer;font-weight:bold;margin-left:8px;transition:all 0.2s}
+.close-btn:hover{opacity:0.85;transform:scale(1.05)}
+.close-btn:disabled{opacity:0.5;cursor:not-allowed}
+.add-btn{background:var(--pos);color:#fff;border:none;border-radius:6px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:bold;margin:10px 0;transition:all 0.2s;display:inline-block}
+.add-btn:hover{opacity:0.85}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:10;align-items:center;justify-content:center}
+.modal.show{display:flex}
+.modal-content{background:var(--pn);border-radius:12px;padding:20px;max-width:400px;width:90%;border:1px solid var(--ln)}
+.modal-content h3{margin:0 0 15px 0}
+.modal-content input,.modal-content select{width:100%;padding:8px;margin:5px 0;border:1px solid var(--ln);border-radius:4px;background:var(--bg);color:var(--ink);font-size:14px}
+.modal-actions{display:flex;gap:10px;margin-top:15px}
+.modal-actions button{flex:1;padding:8px;border:none;border-radius:4px;cursor:pointer;font-weight:bold}
+.btn-cancel{background:var(--ln);color:var(--ink)}
+.btn-submit{background:var(--pos);color:#fff}
 </style>
 </head>
 <body>
@@ -69,10 +85,30 @@ ul{margin:4px 0;padding-left:18px}li{margin:2px 0}
 </header>
 <main id="app"></main>
 <div id="sh" hidden><main id="shm"></main></div>
+
+<!-- 🆕 Add Signal Modal -->
+<div class="modal" id="addModal">
+  <div class="modal-content">
+    <h3>Add Manual Signal</h3>
+    <input type="text" id="addSym" placeholder="Symbol (e.g., BTCUSDT)">
+    <select id="addSide">
+      <option value="BUY">BUY (Long)</option>
+      <option value="SELL">SELL (Short)</option>
+    </select>
+    <input type="number" id="addEntry" placeholder="Entry Price" step="0.00000001">
+    <input type="number" id="addSL" placeholder="Stop Loss" step="0.00000001">
+    <input type="number" id="addTP" placeholder="Take Profit" step="0.00000001">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAddModal()">Cancel</button>
+      <button class="btn-submit" onclick="submitAddSignal()">Add Signal</button>
+    </div>
+  </div>
+</div>
+
 <div class="nb"><a href="./" class="on">Signals</a><a href="live.html">Scanner</a><a href="config.html">Config</a><a href="help.html">Help</a></div>
 <script>
-const seg=location.pathname.split("/")[1]||"",REPO=location.hostname.endsWith(".github.io")&&seg&&!seg.includes(".")?location.hostname.split(".")[0]+"/"+seg:"zaghamullah/crypto-signals1",BR="data";
-const URLS=[`https://raw.githubusercontent.com/${REPO}/${BR}/dashboard.json`,`https://raw.githubusercontent.com/${REPO}/main/dashboard.json`];
+const seg=location.pathname.split("/")[1]||"",REPO=location.hostname.endsWith(".github.io")&&seg&&!seg.includes(".")?location.hostname.split(".")[0]+"/"+seg:"zaghamullah/Cryptodemo",BR="main";
+const URLS=[`https://raw.githubusercontent.com/${REPO}/${BR}/dashboard.json`];
 let D,tab="sig",tf="1h",cur=null;
 const $=q=>document.querySelector(q);
 const e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -86,7 +122,7 @@ async function load(){
   for(const u of URLS){
     try{const r=await fetch(u+"?t="+Date.now());if(r.ok){D=await r.json();render();return}errs.push(u+" → HTTP "+r.status)}catch(x){errs.push(u+" → "+x)}
   }
-  $("#app").innerHTML='<p class="empty">No data yet. The bot has not published dashboard.json, or it could not be read.<br><br>Tried:<br>'+errs.map(x=>"• "+e(x)).join("<br>")+'<br><br>HTTP 404 means the file is not on that branch yet: check the latest Actions run for a red step.</p>';
+  $("#app").innerHTML='<p class="empty">No data yet. The bot has not published dashboard.json, or it could not be read.<br><br>Tried:<br>'+errs.map(x=>"• "+e(x)).join("<br>")+'</p>';
 }
 
 function fng(v){return v<=25?"Extreme fear":v<=45?"Fear":v<=55?"Neutral":v<=75?"Greed":"Extreme greed"}
@@ -113,10 +149,11 @@ function health(){
   ${ok?"":'<div class="r2">If this stays red, open the Actions tab on GitHub and check the latest run. See the Help page.</div>'}</section>`;
 }
 function stats(){
-  const s=D.stats,tp=s.tp||0,sl=s.sl||0,ex=s.exp||0,dec=tp+sl,wr=dec?tp/dec*100:null;
+  const s=D.stats,tp=s.tp||0,sl=s.sl||0,ex=s.exp||0,ac=s.auto_close||0,mc=s.manual_close||0,dec=tp+sl,wr=dec?tp/dec*100:null;
   const g=o=>Object.entries(o||{}).map(([k,v])=>`${k} ${v.tp}–${v.sl}`).join(" · ");
   return `<section class="stats"><div class="big"><b>${wr==null?"–":wr.toFixed(0)+"%"}</b><small>win rate · break-even is 33% at 1:2</small></div><div class="kv">
   <span>Won / lost / expired</span><b>${tp} / ${sl} / ${ex}</b>
+  <span>Auto / Manual close</span><b>${ac} / ${mc}</b>
   <span>Net P/L (sum)</span><b class="${(s.pnl||0)<0?"nt":"ps"}">${sg(s.pnl||0)}</b>
   ${g(s.sides)?`<span>Buy · Sell</span><b>${g(s.sides)}</b>`:""}${g(s.grades)?`<span>Grades</span><b>${g(s.grades)}</b>`:""}
   ${s.post_n?`<span>Fake-outs</span><b>${s.fake||0} of ${s.post_n}</b>`:""}</div></section>`;
@@ -126,14 +163,19 @@ function sig(){
   const px={};D.coins.forEach(c=>px[c.s]=c.p);
   const open=D.open.map(t=>{
     const p=px[t.sym]??t.entry,buy=t.side=="BUY",pl=buy?pc(p,t.entry):pc(t.entry,p);
-    return `<button class="row ${buy?"buy":"sell"}" data-s="${t.sym}"><div class="r1"><span><b>${nm(t.sym)}</b><span class="tag ${buy?"buy":"sell"}">${t.side}</span><span class="tag ${t.grade}">${t.grade||""}</span></span><b class="${pl<0?"nt":"ps"}">${sg(pl)}</b></div>
-    <div class="r2">Entry ${f(t.entry)} · Stop ${f(t.sl)} (${sg(pc(t.sl,t.entry))}) · Target ${f(t.tp)} (${sg(pc(t.tp,t.entry))})</div></button>`}).join("");
+    const isManual=t.grade==="MANUAL";
+    return `<div class="row ${buy?"buy":"sell"}"><div class="r1"><span><b>${nm(t.sym)}</b><span class="tag ${buy?"buy":"sell"}">${t.side}</span><span class="tag ${isManual?"MANUAL":(t.grade||"")}">${isManual?"MANUAL":(t.grade||"")}</span></span>
+    <div style="display:flex;align-items:center;gap:8px">
+      <b class="${pl<0?"nt":"ps"}">${sg(pl)}</b>
+      <button class="close-btn" onclick="manualClose('${t.sym}','${t.side}',${t.entry})">Close</button>
+    </div></div>
+    <div class="r2">Entry ${f(t.entry)} · Stop ${f(t.sl)} (${sg(pc(t.sl,t.entry))}) · Target ${f(t.tp)} (${sg(pc(t.tp,t.entry))})</div></div>`}).join("");
   const rated=[...D.rated].sort((a,b)=>b.total-a.total).map(r=>{
     const buy=r.side=="BUY";
     return `<button class="row ${buy?"buy":"sell"} ${r.ok?"":"off"}" data-s="${r.sym}"><div class="r1"><span><b>${nm(r.sym)}</b><span class="tag ${buy?"buy":"sell"}">${r.side}</span>${r.ok?`<span class="tag ${r.grade}">${r.grade}</span>`:""}</span><b>${r.total}%</b></div>
     <div class="bar ${buy?"":"sell"}"><i style="width:${r.total}%"></i></div>
     <div class="r2">${r.layers}/${r.avail} timeframe layers agree · ${r.ok?"signal sent":r.total<D.limits.good?"score below "+D.limits.good+"%":"too few layers agree"}</div></button>`}).join("");
-  return `<h2>Open trades (${D.open.length})</h2>${open||'<p class="empty">No open trades.</p>'}<h2>Latest analysis, strongest first</h2>${rated||'<p class="empty">No setup strong enough this round.</p>'}`;
+  return `<h2>Open trades (${D.open.length})</h2>${open||'<p class="empty">No open trades.</p>'}<button class="add-btn" onclick="openAddModal()">+ Add Manual Signal</button><h2>Latest analysis, strongest first</h2>${rated||'<p class="empty">No setup strong enough this round.</p>'}`;
 }
 
 function mkt(){
@@ -164,9 +206,9 @@ function v2card(){
 function his(){
   const h=[...D.history].reverse();
   if(!h.length)return '<p class="empty">No closed trades yet. Results appear here when a stop-loss or target is hit.</p>';
-  const ic={tp:"Target hit",sl:"Stop hit",exp:"Expired"};
-  return perf()+v2card()+h.map(t=>`<div class="row ${t.side=="BUY"?"buy":"sell"}"><div class="r1"><span><b>${nm(t.sym)}</b><span class="tag ${t.side=="BUY"?"buy":"sell"}">${t.side}</span><span class="tag ${t.grade}">${t.grade||""}</span></span><b class="${t.pnl<0?"nt":"ps"}">${sg(t.pnl)}</b></div>
-  <div class="r2">${ic[t.result]} · best move in favor ${sg(t.mfe||0)}${t.score?` · score ${t.score}%`:""} · ${ago(t.closed)}</div></div>`).join("");
+  const ic={tp:"Target hit",sl:"Stop hit",exp:"Expired",auto_close:"Auto-closed (Market Trend)",manual_close:"Manually closed"};
+  return perf()+v2card()+h.map(t=>`<div class="row ${t.side=="BUY"?"buy":"sell"}"><div class="r1"><span><b>${nm(t.sym)}</b><span class="tag ${t.side=="BUY"?"buy":"sell"}">${t.side}</span><span class="tag ${t.grade||""}">${t.grade||""}</span></span><b class="${t.pnl<0?"nt":"ps"}">${sg(t.pnl)}</b></div>
+  <div class="r2">${ic[t.result]||t.result} · best move in favor ${sg(t.mfe||0)}${t.score?` · score ${t.score}%`:""} · ${ago(t.closed)}</div></div>`).join("");
 }
 
 const meter=(l,v,c)=>{const p=Math.max(-100,Math.min(100,v/c*100));return `<div class="m"><span>${l}</span><span class="mb"><i class="${p<0?"neg":"pos"}" style="${p<0?"right":"left"}:50%;width:${Math.abs(p)/2}%"></i></span><b class="${p<0?"nt":"ps"}">${p>0?"+":""}${Math.round(p)}%</b></div>`};
@@ -227,7 +269,141 @@ async function draw(sym,itv,lv){
     a.slice(s).forEach((p,i)=>i?cx.lineTo(X(i),Y(p)):cx.moveTo(X(i),Y(p)));cx.stroke()});
   cx.lineWidth=1;cx.setLineDash([5,4]);
   lv.forEach(l=>{cx.strokeStyle=cx.fillStyle=css(l.c);cx.beginPath();cx.moveTo(8,Y(l.p));cx.lineTo(W-62,Y(l.p));cx.stroke();cx.fillText(l.n,12,Y(l.p)-3)});
-  cx.setLineDash([]);cx.fillStyle=css("--mut");cx.fillText(`${itv} · gold EMA50 · blue EMA200`,10,H-2);
+  
+  // 🆕 CURRENT PRICE LINE (Orange dashed)
+  const lastClose = v[v.length-1].c;
+  cx.strokeStyle = css("--curr");
+  cx.lineWidth = 1.5;
+  cx.setLineDash([4, 4]);
+  cx.beginPath();
+  cx.moveTo(8, Y(lastClose));
+  cx.lineTo(W-62, Y(lastClose));
+  cx.stroke();
+  cx.setLineDash([]);
+  cx.fillStyle = css("--curr");
+  cx.font = "bold 12px sans-serif";
+  cx.fillText(`Current: ${f(lastClose)}`, 12, Y(lastClose) - 6);
+  
+  cx.setLineDash([]);cx.fillStyle=css("--mut");cx.font="11px sans-serif";cx.fillText(`${itv} · gold EMA50 · blue EMA200 · orange=current`,10,H-2);
+}
+
+// ======================= 🆕 MANUAL CLOSE (Uses GitHub API) =======================
+async function manualClose(sym, side, entry) {
+  if(!confirm(`Are you sure you want to manually close ${sym} (${side})?`)) return;
+  
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = "Closing...";
+  
+  try {
+    // 1. Current price fetch karein
+    const res = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${sym}`);
+    const data = await res.json();
+    const currentPrice = parseFloat(data.price);
+    const pnl = side === "BUY" ? ((currentPrice - entry) / entry * 100) : ((entry - currentPrice) / entry * 100);
+    
+    // 2. GitHub API ko signal bhejein
+    // IMPORTANT: Replace YOUR_GITHUB_PAT_TOKEN with your actual token
+    // Generate at: https://github.com/settings/tokens (repo scope)
+    const token = "YOUR_GITHUB_PAT_TOKEN";
+    
+    const payload = {
+      event_type: "manual_trade_action",
+      client_payload: {
+        action: "close",
+        sym: sym,
+        current_price: currentPrice,
+        timestamp: Math.floor(Date.now() / 1000)
+      }
+    };
+
+    const apiRes = await fetch(`https://api.github.com/repos/${REPO}/dispatches`, {
+      method: "POST",
+      headers: {
+        "Accept": "application/vnd.github.v3+json",
+        "Authorization": `token ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (apiRes.status === 204) {
+      alert(`✅ Command Sent!\n\n${sym} will be closed automatically in ~1 minute.\nEstimated PnL: ${pnl.toFixed(2)}%\n\n(Page refresh hogi to update dikh jayega)`);
+      setTimeout(() => location.reload(), 3000);
+    } else {
+      alert("❌ Failed to send command. Check that GITHUB_TOKEN is set correctly in index.html.\n\nStatus: " + apiRes.status);
+      btn.disabled = false;
+      btn.textContent = "Close";
+    }
+  } catch(e) {
+    alert("Error: " + e.message);
+    btn.disabled = false;
+    btn.textContent = "Close";
+  }
+}
+
+// ======================= 🆕 ADD MANUAL SIGNAL MODAL =======================
+function openAddModal() {
+  $("#addModal").classList.add("show");
+}
+
+function closeAddModal() {
+  $("#addModal").classList.remove("show");
+  ["addSym", "addEntry", "addSL", "addTP"].forEach(id => $("#" + id).value = "");
+}
+
+async function submitAddSignal() {
+  const sym = $("#addSym").value.trim().toUpperCase();
+  const side = $("#addSide").value;
+  const entry = parseFloat($("#addEntry").value);
+  const sl = parseFloat($("#addSL").value);
+  const tp = parseFloat($("#addTP").value);
+  
+  if (!sym || !sym.endsWith("USDT")) {
+    alert("Please enter a valid symbol (e.g., BTCUSDT)");
+    return;
+  }
+  if (!entry || !sl || !tp) {
+    alert("Please fill in all price fields");
+    return;
+  }
+  
+  const token = "YOUR_GITHUB_PAT_TOKEN";
+  
+  const payload = {
+    event_type: "manual_trade_action",
+    client_payload: {
+      action: "add",
+      sym: sym,
+      side: side,
+      entry: entry,
+      sl: sl,
+      tp: tp,
+      timestamp: Math.floor(Date.now() / 1000)
+    }
+  };
+
+  try {
+    const apiRes = await fetch(`https://api.github.com/repos/${REPO}/dispatches`, {
+      method: "POST",
+      headers: {
+        "Accept": "application/vnd.github.v3+json",
+        "Authorization": `token ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (apiRes.status === 204) {
+      alert(`✅ Signal Added!\n\n${sym} ${side} will appear in ~1 minute.\nEntry: ${entry} | SL: ${sl} | TP: ${tp}`);
+      closeAddModal();
+      setTimeout(() => location.reload(), 3000);
+    } else {
+      alert("❌ Failed to add signal. Check GITHUB_TOKEN.");
+    }
+  } catch (e) {
+    alert("Error: " + e.message);
+  }
 }
 
 document.addEventListener("click",ev=>{
@@ -237,6 +413,12 @@ document.addEventListener("click",ev=>{
   else if(b.dataset.f){tf=b.dataset.f;sheet(cur)}
   else if(b.dataset.x){$("#sh").hidden=true;cur=null;document.body.style.overflow=""}
 });
+
+// Close modal on outside click
+document.addEventListener("click", ev => {
+  if (ev.target.id === "addModal") closeAddModal();
+});
+
 load();setInterval(()=>{if(!cur)load()},60000);
 </script>
 </body>
