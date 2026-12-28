@@ -1,5 +1,5 @@
 """
-Health Monitor - Checks bot health and sends alerts via Telegram.
+Health Monitor - Checks bot health and sends Telegram alerts.
 Monitors state freshness, error rates, open trades, and PnL.
 """
 import json
