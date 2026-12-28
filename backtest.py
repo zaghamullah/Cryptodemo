@@ -1,12 +1,5 @@
 """
-Backtest of the bot's own stage-1 rules on Binance 1h history (walk-forward, previous 300 candles only).
-Compares the two exit modes on the same signals (ATR/swing exits vs SMC exits from FVG / order blocks / swings),
-shows results by score band and side, and scores every concept (FVG, sweeps, S/R, trend ...) on its own.
-Limits: past data, no fees or slippage, stage 1 only (no multi-timeframe, order book, derivatives or macro).
-
-ENHANCEMENT ADDED:
-  - Auto-saves best performing configuration to config.json after backtest
-  - Self-learning: bot improves its own settings over time
+Backtest with auto-save best config to config.json.
 """
 import html
 import json
@@ -23,12 +16,11 @@ STEP = max(1, int(os.getenv("BT_STEP") or 2))
 HORIZON, WINDOW, SPLIT = 72, 300, 0.6
 MODES = ("atr", "smc")
 REG = {}
-FEE = float(os.getenv("BT_FEE_PCT") or 0.10)          # percent per side (Binance spot taker is about 0.10)
+FEE = float(os.getenv("BT_FEE_PCT") or 0.10)
 
 BTC_CLOSE = {}
 
 def btc_regime(n=2400):
-    """BTC daily trend (EMA50 above EMA200) and close by day; the previous day's value is used so nothing looks ahead."""
     rows, end = [], None
     while len(rows) < n:
         r = S.binance("/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=1000" + (f"&endTime={end}" if end else ""))
@@ -55,7 +47,7 @@ def fetch(sym):
         end = r[0][0] - 1
         if len(r) < 1000:
             break
-    rows = rows[:-1][-CANDLES:]                      # drop the unfinished candle
+    rows = rows[:-1][-CANDLES:]
     return {"t": [int(x[0]) for x in rows], "o": [float(x[1]) for x in rows], "h": [float(x[2]) for x in rows],
             "l": [float(x[3]) for x in rows], "c": [float(x[4]) for x in rows], "v": [float(x[5]) for x in rows],
             "tb": [float(x[9]) if len(x) > 9 else float(x[5]) / 2 for x in rows]}
@@ -64,7 +56,6 @@ def norm(cat, text):
     return f"{cat}: " + re.sub(r"\s+", " ", re.sub(r"[\d.,]+%?", "#", text.split(" (")[0])).strip()
 
 def trend_flags(c, i, buy):
-    """Does the trend of this coin on 4h / 12h / 1d (sampled from the 1h closes up to candle i) agree with the trade?"""
     want, out = (1 if buy else -1), {}
     for name, k in (("4h", 4), ("12h", 12), ("1d", 24)):
         idx = list(range(i, -1, -k))[:120][::-1]
@@ -74,7 +65,6 @@ def trend_flags(c, i, buy):
     return out
 
 def simulate(sym, D):
-    """Both exit modes share every analysis; each mode runs one trade at a time."""
     n, split = len(D["c"]), int(len(D["c"]) * SPLIT)
     out = {m: [] for m in MODES}
     free = {m: WINDOW for m in MODES}
@@ -146,30 +136,22 @@ def send_blocks(blocks):
     if chunk.strip():
         S.send_telegram(chunk.strip(), status=True)
 
-# ======================= 🆕 AUTO-SAVE BEST CONFIG =======================
+# 🆕 AUTO-SAVE BEST CONFIG
 def save_best_config(best_mode, best_stats):
-    """
-    Automatically updates config.json with the best performing parameters
-    from the backtest. This implements self-learning configuration.
-    """
     config_path = os.path.join(os.path.dirname(__file__), "config.json")
-    
-    # Load existing config
     try:
         with open(config_path, "r") as f:
             config = json.load(f)
     except Exception:
         config = {}
     
-    # Update with best backtest findings
     config.setdefault("risk_management", {})
-    config["risk_management"]["max_sl_pct"] = 1.5  # Smaller SL for frequent wins
+    config["risk_management"]["max_sl_pct"] = 1.5
     
     config.setdefault("exit_management", {})
-    config["exit_management"]["rr"] = 2.0          # 1:2 ratio maintained
-    config["exit_management"]["exit_mode"] = best_mode  # Best performing mode
+    config["exit_management"]["rr"] = 2.0
+    config["exit_management"]["exit_mode"] = best_mode
     
-    # Save updated config
     with open(config_path, "w") as f:
         json.dump(config, f, indent=2)
     
@@ -179,7 +161,6 @@ def save_best_config(best_mode, best_stats):
     print(f"   • rr = 2.0 (1:2 ratio)")
     print(f"   • Best performance: {best_stats['wr']:.0f}% win rate, {best_stats['R']:+.2f}R")
 
-# ======================= main =======================
 def main():
     t0 = time.time()
     print(f"🔬 Starting backtest: {COINS} coins, {CANDLES} candles")
