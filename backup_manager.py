@@ -1,6 +1,7 @@
 """
-Backup Manager - Creates timestamped backups before major operations.
-Keeps last 10 backups. Can restore from backup if state is corrupted.
+Backup Manager - Automatic state backup and recovery.
+Creates timestamped backups before major operations.
+Keeps last 10 backups. Can restore if state is corrupted.
 """
 import json
 import os
@@ -22,13 +23,12 @@ def backup_state(state_file='data/state.json'):
     
     try:
         with open(state_file, 'r') as f:
-            json.load(f)  # Validate JSON
+            json.load(f)
         
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
         backup_file = os.path.join(BACKUP_DIR, f"state_{timestamp}.json")
         shutil.copy2(state_file, backup_file)
         
-        # Cleanup old backups
         backups = sorted([f for f in os.listdir(BACKUP_DIR) 
                          if f.startswith('state_') and f.endswith('.json')])
         for old in backups[:-MAX_BACKUPS]:
@@ -51,7 +51,7 @@ def restore_from_backup(backup_file=None, state_file='data/state.json'):
     
     try:
         with open(backup_file, 'r') as f:
-            json.load(f)  # Validate
+            json.load(f)
         
         if os.path.exists(state_file):
             backup_state(state_file)
@@ -66,7 +66,6 @@ def verify_state_integrity(state_file='data/state.json'):
     try:
         with open(state_file, 'r') as f:
             data = json.load(f)
-        
         required = ['open', 'stats', 'history']
         return all(field in data for field in required)
     except Exception:
@@ -78,8 +77,12 @@ if __name__ == '__main__':
     
     if action == 'backup':
         backup_state()
+        print("✅ Backup created")
     elif action == 'restore':
-        restore_from_backup()
+        if restore_from_backup():
+            print("✅ Restored from backup")
+        else:
+            print("❌ Restore failed")
     elif action == 'verify':
         if verify_state_integrity():
             print("✅ State file is valid")
