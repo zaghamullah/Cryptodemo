@@ -1,10 +1,6 @@
 """
-Add Manual Signal Script - Terminal fallback for adding signals.
-Use this if dashboard button doesn't work or proxy is unavailable.
-
-Usage:
-    python add_manual_signal.py BTCUSDT BUY 65000 64000 67000
-    python add_manual_signal.py ETHUSDT SELL 3000 3100 2800
+Add Manual Signal Script - Terminal fallback.
+Usage: python add_manual_signal.py BTCUSDT BUY 65000 64000 67000
 """
 import json
 import sys
@@ -13,7 +9,6 @@ import time
 def main():
     if len(sys.argv) < 6:
         print("Usage: python add_manual_signal.py <SYMBOL> <SIDE> <ENTRY> <SL> <TP>")
-        print("Example: python add_manual_signal.py BTCUSDT BUY 65000 64000 67000")
         sys.exit(1)
         
     sym = sys.argv[1].upper()
@@ -28,7 +23,6 @@ def main():
         print("❌ Side must be BUY or SELL")
         sys.exit(1)
         
-    # Try multiple state file locations
     state_files = ["data/state.json", "state.json"]
     state_file = None
     st = None
@@ -59,7 +53,7 @@ def main():
     with open(state_file, "w") as f:
         json.dump(st, f, indent=1, sort_keys=True)
         
-    print(f"✅ Successfully added manual signal: {sym} {side}")
+    print(f"✅ Added manual signal: {sym} {side}")
     print(f"Entry: {entry} | SL: {sl} | TP: {tp}")
 
 if __name__ == "__main__":
