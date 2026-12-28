@@ -137,7 +137,6 @@ def main():
     
     print(f"📥 Processing: {action}")
     
-    # Backup before update
     try:
         backup_state(state_file)
     except Exception:
