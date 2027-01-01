@@ -4,1642 +4,329 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f1620">
-<title>JTech Crypto Signals - Premium Dashboard</title>
-
-<!-- Google Fonts: Inter (Premium Look) -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+<title>JTech Crypto Signals</title>
 <style>
-/* ======================= PREMIUM DESIGN SYSTEM ======================= */
-:root {
-  --bg: #0a0e1a;
-  --bg-secondary: #131824;
-  --card: rgba(25, 32, 48, 0.7);
-  --card-border: rgba(255, 255, 255, 0.08);
-  --ink: #e8edf3;
-  --ink-secondary: #93a1b3;
-  --muted: #667385;
-  --line: rgba(255, 255, 255, 0.06);
-  --pos: #00d9a3;
-  --pos-glow: rgba(0, 217, 163, 0.15);
-  --neg: #ff4757;
-  --neg-glow: rgba(255, 71, 87, 0.15);
-  --gold: #ffa502;
-  --gold-glow: rgba(255, 165, 2, 0.15);
-  --curr: #3498db;
-  --accent: #667eea;
-  --accent-glow: rgba(102, 126, 234, 0.2);
-  --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  --shadow-hover: 0 12px 48px rgba(0, 0, 0, 0.4);
-  --gradient-pos: linear-gradient(135deg, #00d9a3 0%, #00b894 100%);
-  --gradient-neg: linear-gradient(135deg, #ff4757 0%, #ff3838 100%);
-  --gradient-gold: linear-gradient(135deg, #ffa502 0%, #ff8800 100%);
-  --gradient-accent: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-@media(prefers-color-scheme:light) {
-  :root {
-    --bg: #f5f7fa;
-    --bg-secondary: #ffffff;
-    --card: rgba(255, 255, 255, 0.8);
-    --card-border: rgba(0, 0, 0, 0.08);
-    --ink: #1a202c;
-    --ink-secondary: #4a5568;
-    --muted: #718096;
-    --line: rgba(0, 0, 0, 0.06);
-    --shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
-    --shadow-hover: 0 12px 48px rgba(0, 0, 0, 0.12);
-  }
-}
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
-html {
-  -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
-}
-
-body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: 'Inter', -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
-  font-variant-numeric: tabular-nums;
-  padding: env(safe-area-inset-top) 0 100px;
-  min-height: 100vh;
-  background-image: 
-    radial-gradient(at 0% 0%, rgba(102, 126, 234, 0.08) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(0, 217, 163, 0.06) 0px, transparent 50%);
-}
-
-main, header {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 0 16px;
-}
-
-header {
-  padding-top: 20px;
-  padding-bottom: 12px;
-}
-
-h1 {
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-  background: linear-gradient(135deg, var(--ink) 0%, var(--accent) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.sub {
-  color: var(--ink-secondary);
-  font-size: 13px;
-  margin-top: 4px;
-  font-weight: 500;
-}
-
-/* ======================= PREMIUM CHIPS ======================= */
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 16px 0;
-}
-
-.chip {
-  border: 1px solid var(--card-border);
-  background: var(--card);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-radius: 100px;
-  padding: 6px 14px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-secondary);
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.chip:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-/* ======================= PREMIUM STATS CARD ======================= */
-.stats {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  background: var(--card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--card-border);
-  border-radius: 16px;
-  padding: 20px;
-  margin-bottom: 16px;
-  box-shadow: var(--shadow);
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
-}
-
-.stats::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--gradient-accent);
-  opacity: 0.6;
-}
-
-.stats:hover {
-  box-shadow: var(--shadow-hover);
-  transform: translateY(-2px);
-}
-
-.big b {
-  font-size: 48px;
-  font-weight: 800;
-  letter-spacing: -1px;
-  background: var(--gradient-pos);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  display: block;
-  line-height: 1;
-}
-
-.big small {
-  color: var(--ink-secondary);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  display: block;
-  max-width: 140px;
-  margin-top: 8px;
-}
-
-.kv {
-  flex: 1;
-  display: grid;
-  grid-template-columns: auto auto;
-  gap: 6px 16px;
-  font-size: 13px;
-}
-
-.kv span {
-  color: var(--ink-secondary);
-  font-weight: 500;
-}
-
-.kv b {
-  text-align: right;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-/* ======================= PREMIUM NAVIGATION ======================= */
-nav {
-  display: flex;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 16px;
-  gap: 4px;
-  background: var(--card);
-  backdrop-filter: blur(10px);
-  border-radius: 12px 12px 0 0;
-  padding: 4px;
-}
-
-nav button {
-  flex: 1;
-  background: none;
-  border: 0;
-  border-radius: 8px;
-  color: var(--ink-secondary);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  padding: 12px 0;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  position: relative;
-}
-
-nav button:hover {
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.03);
-}
-
-nav button.on {
-  color: var(--ink);
-  background: var(--accent);
-  box-shadow: 0 4px 12px var(--accent-glow);
-}
-
-button:focus-visible {
-  outline: 2px solid var(--pos);
-  outline-offset: 2px;
-}
-
-h2 {
-  font-size: 13px;
-  margin: 20px 0 10px;
-  color: var(--ink-secondary);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-}
-
-/* ======================= PREMIUM TRADE CARDS ======================= */
-.row {
-  display: block;
-  width: 100%;
-  text-align: left;
-  background: var(--card);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid var(--card-border);
-  border-left-width: 5px;
-  border-radius: 12px;
-  padding: 14px 16px;
-  margin: 0 0 10px;
-  color: inherit;
-  font-family: inherit;
-  font-size: inherit;
-  cursor: pointer;
-  position: relative;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  animation: fadeInUp 0.4s ease-out;
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.row:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-hover);
-  border-color: rgba(255, 255, 255, 0.15);
-}
-
-.row.buy {
-  border-left-color: var(--pos);
-  background: linear-gradient(135deg, var(--card) 0%, rgba(0, 217, 163, 0.05) 100%);
-}
-
-.row.sell {
-  border-left-color: var(--neg);
-  background: linear-gradient(135deg, var(--card) 0%, rgba(255, 71, 87, 0.05) 100%);
-}
-
-.row.off {
-  opacity: 0.5;
-}
-
-.r1 {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-
-.r1 b {
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.r2 {
-  color: var(--ink-secondary);
-  font-size: 12.5px;
-  margin-top: 6px;
-  font-weight: 500;
-}
-
-/* ======================= PREMIUM TAGS ======================= */
-.tag {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 6px;
-  margin-left: 6px;
-  border: 1px solid currentColor;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  display: inline-block;
-}
-
-.tag.buy {
-  color: var(--pos);
-  background: var(--pos-glow);
-  border-color: var(--pos);
-}
-
-.tag.sell {
-  color: var(--neg);
-  background: var(--neg-glow);
-  border-color: var(--neg);
-}
-
-.tag.GREAT {
-  color: var(--gold);
-  background: var(--gold-glow);
-  border-color: var(--gold);
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 0 var(--gold-glow); }
-  50% { box-shadow: 0 0 0 6px transparent; }
-}
-
-.tag.GOOD {
-  color: var(--ink-secondary);
-  background: rgba(147, 161, 179, 0.1);
-  border-color: var(--ink-secondary);
-}
-
-.tag.MANUAL {
-  color: var(--curr);
-  background: rgba(52, 152, 219, 0.15);
-  border-color: var(--curr);
-}
-
-.ps { color: var(--pos); font-weight: 700; }
-.nt { color: var(--neg); font-weight: 700; }
-
-/* ======================= PREMIUM PROGRESS BARS ======================= */
-.bar {
-  height: 8px;
-  background: var(--line);
-  border-radius: 100px;
-  margin-top: 8px;
-  overflow: hidden;
-  position: relative;
-}
-
-.bar i {
-  display: block;
-  height: 100%;
-  background: var(--gradient-pos);
-  border-radius: 100px;
-  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
-}
-
-.bar i::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-  animation: shimmer 2s infinite;
-}
-
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
-.bar.sell i {
-  background: var(--gradient-neg);
-}
-
-.empty {
-  color: var(--muted);
-  padding: 32px 4px;
-  text-align: center;
-  font-style: italic;
-}
-
-/* ======================= PREMIUM MODAL ======================= */
-#sh {
-  position: fixed;
-  inset: 0;
-  background: rgba(10, 14, 26, 0.95);
-  backdrop-filter: blur(10px);
-  overflow: auto;
-  z-index: 5;
-  padding: env(safe-area-inset-top) 0 40px;
-  animation: fadeIn 0.3s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-#sh[hidden] { display: none; }
-
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 0;
-}
-
-.x {
-  background: var(--card);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--card-border);
-  color: var(--ink);
-  border-radius: 10px;
-  padding: 8px 16px;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.x:hover {
-  background: var(--neg);
-  border-color: var(--neg);
-  color: white;
-  transform: scale(1.05);
-}
-
-.tfs {
-  display: flex;
-  gap: 8px;
-  margin: 12px 0;
-}
-
-.tfs button {
-  background: var(--card);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--card-border);
-  color: var(--ink);
-  border-radius: 8px;
-  padding: 8px 16px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.tfs button:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-.tfs button.on {
-  background: var(--accent);
-  color: white;
-  border-color: var(--accent);
-  box-shadow: 0 4px 12px var(--accent-glow);
-}
-
-canvas {
-  width: 100%;
-  height: 280px;
-  background: var(--card);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  display: block;
-  box-shadow: var(--shadow);
-}
-
-/* ======================= PREMIUM METERS ======================= */
-.m {
-  display: grid;
-  grid-template-columns: 100px 1fr 52px;
-  align-items: center;
-  gap: 10px;
-  margin: 10px 0;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.mb {
-  position: relative;
-  height: 14px;
-  background: var(--line);
-  border-radius: 100px;
-  overflow: hidden;
-}
-
-.mb:after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  background: var(--muted);
-  z-index: 2;
-}
-
-.mb i {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-  border-radius: 100px;
-}
-
-.mb i.pos {
-  background: var(--gradient-pos);
-  border-radius: 0 100px 100px 0;
-}
-
-.mb i.neg {
-  background: var(--gradient-neg);
-  border-radius: 100px 0 0 100px;
-}
-
-.m b {
-  text-align: right;
-  font-weight: 700;
-}
-
-/* ======================= PREMIUM LEVELS ======================= */
-.lv {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 14px 0;
-}
-
-.lv div {
-  background: var(--card);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--card-border);
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 12px;
-  color: var(--ink-secondary);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.lv b {
-  display: block;
-  color: var(--ink);
-  font-size: 15px;
-  margin-top: 4px;
-  font-weight: 700;
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-/* ======================= PREMIUM LAYER INDICATORS ======================= */
-.lad {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 0;
-}
-
-.lad span {
-  font-size: 12px;
-  padding: 4px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--card-border);
-  color: var(--muted);
-  font-weight: 600;
-  background: var(--card);
-  transition: all 0.2s ease;
-}
-
-.lad .ok {
-  color: var(--pos);
-  border-color: var(--pos);
-  background: var(--pos-glow);
-}
-
-.lad .bad {
-  color: var(--neg);
-  border-color: var(--neg);
-  background: var(--neg-glow);
-}
-
-ul {
-  margin: 8px 0;
-  padding-left: 20px;
-}
-
-li {
-  margin: 4px 0;
-  color: var(--ink-secondary);
-  font-size: 13px;
-}
-
-.note {
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 16px;
-  font-style: italic;
-}
-
-/* ======================= PREMIUM BOTTOM NAV ======================= */
-.nb {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 4;
-  display: flex;
-  background: var(--card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-top: 1px solid var(--card-border);
-  padding-bottom: env(safe-area-inset-bottom);
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2);
-}
-
-.nb a {
-  flex: 1;
-  text-align: center;
-  padding: 14px 0;
-  color: var(--muted);
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 13px;
-  transition: all 0.2s ease;
-  position: relative;
-}
-
-.nb a:hover {
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.03);
-}
-
-.nb a.on {
-  color: var(--accent);
-}
-
-.nb a.on::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 20%;
-  right: 20%;
-  height: 3px;
-  background: var(--gradient-accent);
-  border-radius: 0 0 100px 100px;
-}
-
-/* ======================= PREMIUM ACTION BUTTONS ======================= */
-.close-btn {
-  background: var(--gradient-neg);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 6px 14px;
-  font-size: 12px;
-  cursor: pointer;
-  font-weight: 700;
-  margin-left: 8px;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 8px var(--neg-glow);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.close-btn:hover {
-  transform: scale(1.05);
-  box-shadow: 0 4px 12px var(--neg-glow);
-}
-
-.close-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.copy-btn {
-  background: var(--card);
-  backdrop-filter: blur(10px);
-  color: var(--ink);
-  border: 1px solid var(--card-border);
-  border-radius: 8px;
-  padding: 6px 12px;
-  font-size: 12px;
-  cursor: pointer;
-  font-weight: 600;
-  margin-left: 6px;
-  transition: all 0.2s ease;
-}
-
-.copy-btn:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: white;
-  transform: scale(1.05);
-}
-
-.exchange-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--accent);
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 600;
-  margin-left: 8px;
-  transition: all 0.2s ease;
-}
-
-.exchange-link:hover {
-  color: var(--pos);
-  transform: translateX(2px);
-}
-
-.add-btn {
-  background: var(--gradient-pos);
-  color: white;
-  border: none;
-  border-radius: 10px;
-  padding: 10px 20px;
-  font-size: 13px;
-  cursor: pointer;
-  font-weight: 700;
-  margin: 12px 0;
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 12px var(--pos-glow);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.add-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px var(--pos-glow);
-}
-
-/* ======================= PREMIUM MODAL ======================= */
-.modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(10, 14, 26, 0.9);
-  backdrop-filter: blur(10px);
-  z-index: 10;
-  align-items: center;
-  justify-content: center;
-  animation: fadeIn 0.3s ease;
-}
-
-.modal.show {
-  display: flex;
-}
-
-.modal-content {
-  background: var(--bg-secondary);
-  border: 1px solid var(--card-border);
-  border-radius: 16px;
-  padding: 24px;
-  max-width: 420px;
-  width: 90%;
-  box-shadow: var(--shadow-hover);
-  animation: slideUp 0.3s ease;
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.modal-content h3 {
-  margin: 0 0 20px 0;
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.modal-content input,
-.modal-content select {
-  width: 100%;
-  padding: 10px 14px;
-  margin: 6px 0;
-  border: 1px solid var(--card-border);
-  border-radius: 8px;
-  background: var(--card);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 14px;
-  transition: all 0.2s ease;
-}
-
-.modal-content input:focus,
-.modal-content select:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-glow);
-}
-
-.modal-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 20px;
-}
-
-.modal-actions button {
-  flex: 1;
-  padding: 10px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  transition: all 0.2s ease;
-}
-
-.btn-cancel {
-  background: var(--card);
-  color: var(--ink);
-  border: 1px solid var(--card-border);
-}
-
-.btn-cancel:hover {
-  background: var(--neg);
-  border-color: var(--neg);
-  color: white;
-}
-
-.btn-submit {
-  background: var(--gradient-pos);
-  color: white;
-  box-shadow: 0 4px 12px var(--pos-glow);
-}
-
-.btn-submit:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px var(--pos-glow);
-}
-
-/* ======================= TOAST NOTIFICATIONS ======================= */
-.toast-container {
-  position: fixed;
-  bottom: 80px;
-  right: 20px;
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  pointer-events: none;
-}
-
-.toast {
-  background: var(--bg-secondary);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  padding: 14px 18px;
-  box-shadow: var(--shadow-hover);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 280px;
-  animation: slideInRight 0.3s ease;
-  pointer-events: auto;
-}
-
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(100px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.toast.success {
-  border-left: 4px solid var(--pos);
-}
-
-.toast.error {
-  border-left: 4px solid var(--neg);
-}
-
-.toast.info {
-  border-left: 4px solid var(--accent);
-}
-
-.toast-icon {
-  font-size: 20px;
-  flex-shrink: 0;
-}
-
-.toast-message {
-  flex: 1;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-/* ======================= COUNTDOWN TIMER ======================= */
-.countdown {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--card);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--card-border);
-  border-radius: 100px;
-  padding: 6px 14px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-secondary);
-  margin-left: 12px;
-}
-
-.countdown-value {
-  color: var(--accent);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ======================= EXPORT BUTTON ======================= */
-.export-btn {
-  background: var(--card);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--card-border);
-  color: var(--ink);
-  border-radius: 8px;
-  padding: 8px 16px;
-  font-size: 12px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: all 0.2s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-.export-btn:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: white;
-  transform: translateY(-2px);
-}
-
-/* ======================= RESPONSIVE ======================= */
-@media (max-width: 600px) {
-  .stats {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  
-  .kv {
-    width: 100%;
-  }
-  
-  .big b {
-    font-size: 40px;
-  }
-  
-  .m {
-    grid-template-columns: 80px 1fr 48px;
-  }
-}
+:root{--bg:#edf0f3;--pn:#fff;--ink:#16202e;--mut:#667385;--ln:#d5dbe3;--pos:#0e8a86;--neg:#c2432f;--gold:#a8741a}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1620;--pn:#17212e;--ink:#e8edf3;--mut:#93a1b3;--ln:#263344;--pos:#35c4be;--neg:#f0705b;--gold:#e3b04b}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;padding:env(safe-area-inset-top) 0 80px}
+main,header{max-width:720px;margin:0 auto;padding:0 14px}
+header{padding-top:16px}
+h1{font:700 21px/1.2 Georgia,"Times New Roman",serif;margin:0}
+.sub{color:var(--mut);font-size:13px;margin:2px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--ln);background:var(--pn);border-radius:99px;padding:3px 10px;font-size:12.5px}
+.stats{display:flex;gap:14px;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.big b{font:700 40px/1 Georgia,serif;display:block}
+.big small{color:var(--mut);font-size:11.5px;display:block;max-width:120px;margin-top:4px}
+.kv{flex:1;display:grid;grid-template-columns:auto auto;gap:3px 10px;font-size:13px}
+.kv span{color:var(--mut)}.kv b{text-align:right;font-weight:600}
+nav{display:flex;border-bottom:1px solid var(--ln);margin-bottom:10px}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);font:600 14.5px inherit;padding:10px 0;cursor:pointer}
+nav button.on{color:var(--ink);border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--pos);outline-offset:2px}
+h2{font-size:14px;margin:14px 0 6px;color:var(--mut);font-weight:600}
+.row{display:block;width:100%;text-align:left;background:var(--pn);border:1px solid var(--ln);border-left-width:5px;border-radius:8px;padding:10px 12px;margin:0 0 7px;color:inherit;font:inherit;cursor:pointer}
+.row.buy{border-left-color:var(--pos)}.row.sell{border-left-color:var(--neg)}.row.off{opacity:.62}
+.r1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.r1 b{font-size:16px}.r2{color:var(--mut);font-size:12.5px;margin-top:3px}
+.tag{font-size:12px;font-weight:700;padding:1px 7px;border-radius:5px;margin-left:6px;border:1px solid currentColor}
+.tag.buy{color:var(--pos)}.tag.sell{color:var(--neg)}.tag.GREAT{color:var(--gold)}.tag.GOOD{color:var(--mut)}.tag.LIVE{color:var(--neg)}
+.ps{color:var(--pos)}.nt{color:var(--neg)}
+.bar{height:7px;background:var(--ln);border-radius:4px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pos)}.bar.sell i{background:var(--neg)}
+.empty{color:var(--mut);padding:24px 4px}
+#sh{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5;padding:env(safe-area-inset-top) 0 40px}
+#sh[hidden]{display:none}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 0}
+.x{background:var(--pn);border:1px solid var(--ln);color:var(--ink);border-radius:8px;padding:7px 14px;font:600 14px inherit;cursor:pointer}
+.tfs{display:flex;gap:6px;margin:8px 0}
+.tfs button{background:var(--pn);border:1px solid var(--ln);color:var(--ink);border-radius:6px;padding:5px 12px;font:600 13px inherit;cursor:pointer}
+.tfs button.on{background:var(--ink);color:var(--bg)}
+canvas{width:100%;height:250px;background:var(--pn);border:1px solid var(--ln);border-radius:8px;display:block}
+.m{display:grid;grid-template-columns:92px 1fr 48px;align-items:center;gap:8px;margin:7px 0;font-size:13.5px}
+.mb{position:relative;height:12px;background:var(--ln);border-radius:6px}
+.mb:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--mut)}
+.mb i{position:absolute;top:0;height:100%}.mb i.pos{background:var(--pos);border-radius:0 6px 6px 0}.mb i.neg{background:var(--neg);border-radius:6px 0 0 6px}
+.m b{text-align:right}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.lv div{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:7px 9px;font-size:12px;color:var(--mut)}
+.lv b{display:block;color:var(--ink);font-size:14px}
+.lad{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.lad span{font-size:12.5px;padding:2px 8px;border-radius:6px;border:1px solid var(--ln);color:var(--mut)}
+.lad .ok{color:var(--pos);border-color:var(--pos)}.lad .bad{color:var(--neg);border-color:var(--neg)}
+ul{margin:4px 0;padding-left:18px}li{margin:2px 0}
+.note{color:var(--mut);font-size:12px;margin-top:14px}
+.nb{position:fixed;bottom:0;left:0;right:0;z-index:4;display:flex;background:var(--pn);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}.nb a{flex:1;text-align:center;padding:12px 0;color:var(--mut);text-decoration:none;font-weight:600;font-size:13.5px}.nb a.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--ink)}
+.add-btn{background:var(--pos);color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;font-weight:600;margin-left:6px}
+.add-btn:hover{opacity:0.85}
+.trade-link{color:var(--pos);text-decoration:none;font-size:11px;margin-left:6px;font-weight:600}
+.trade-link:hover{text-decoration:underline}
+.refresh-info{font-size:11px;color:var(--mut);text-align:center;margin-top:8px}
 </style>
 </head>
 <body>
 <header>
-  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-    <div>
-      <h1>🚀 JTech Crypto Signals</h1>
-      <p class="sub" id="upd">Loading…</p>
-    </div>
-    <div class="countdown" id="countdown">
-      <span>Next scan:</span>
-      <span class="countdown-value" id="countdown-value">--:--</span>
-    </div>
-  </div>
-  <div class="chips" id="chips"></div>
+<h1>JTech Crypto Signals</h1>
+<p class="sub" id="upd">Loading…</p>
+<div class="chips" id="chips"></div>
 </header>
 <main id="app"></main>
 <div id="sh" hidden><main id="shm"></main></div>
-
-<!-- Add Signal Modal -->
-<div class="modal" id="addModal">
-  <div class="modal-content">
-    <h3>➕ Add Manual Signal</h3>
-    <input type="text" id="addSym" placeholder="Symbol (e.g., BTCUSDT)">
-    <select id="addSide">
-      <option value="BUY">🟢 BUY (Long)</option>
-      <option value="SELL">🔴 SELL (Short)</option>
-    </select>
-    <input type="number" id="addEntry" placeholder="Entry Price" step="0.00000001">
-    <input type="number" id="addSL" placeholder="Stop Loss" step="0.00000001">
-    <input type="number" id="addTP" placeholder="Take Profit" step="0.00000001">
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeAddModal()">Cancel</button>
-      <button class="btn-submit" onclick="submitAddSignal()">Add Signal</button>
-    </div>
-  </div>
-</div>
-
-<!-- Toast Container -->
-<div class="toast-container" id="toastContainer"></div>
-
-<div class="nb">
-  <a href="./" class="on">📊 Signals</a>
-  <a href="live.html">🔍 Scanner</a>
-  <a href="config.html">⚙️ Config</a>
-  <a href="help.html">❓ Help</a>
-</div>
-
+<div class="nb"><a href="./" class="on">Signals</a><a href="live.html">Scanner</a><a href="config.html">Config</a><a href="help.html">Help</a></div>
 <script>
-// ======================= CONFIGURATION =======================
-const seg = location.pathname.split("/")[1] || "";
-const REPO = location.hostname.endsWith(".github.io") && seg && !seg.includes(".")
-  ? location.hostname.split(".")[0] + "/" + seg
-  : "zaghamullah/Cryptodemo";
-const BR = "data";
-const URLS = [`https://raw.githubusercontent.com/${REPO}/data/dashboard.json`, `https://raw.githubusercontent.com/${REPO}/main/dashboard.json`];
-// IMPORTANT: Replace with your GitHub PAT
-const GITHUB_TOKEN = "YOUR_GITHUB_PAT_TOKEN";
+const seg=location.pathname.split("/")[1]||"",REPO=location.hostname.endsWith(".github.io")&&seg&&!seg.includes(".")?location.hostname.split(".")[0]+"/"+seg:"zaghamullah/crypto-signals1",BR="data";
+const URLS=[`https://raw.githubusercontent.com/${REPO}/${BR}/dashboard.json`,`https://raw.githubusercontent.com/${REPO}/main/dashboard.json`];
+let D,tab="sig",tf="1h",cur=null,LIVE_DATA=null,LIVE_TIME=0;
+const $=q=>document.querySelector(q);
+const e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const f=p=>p>=1000?p.toLocaleString("en",{maximumFractionDigits:2}):p>=1?p.toFixed(4):p>=.01?p.toFixed(5):p.toFixed(8);
+const pc=(a,b)=>(a-b)/b*100,sg=n=>(n>0?"+":"")+n.toFixed(2)+"%",nm=s=>s.replace(/USDT$/,"");
+const ago=t=>{const m=Math.round((Date.now()/1e3-t)/60);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
-let D, tab = "sig", tf = "1h", cur = null;
-let nextScanTime = Date.now() + 300000; // 5 minutes from now
-
-const $ = q => document.querySelector(q);
-const e = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const f = p => p >= 1000 ? p.toLocaleString("en", {maximumFractionDigits:2}) :
-              p >= 1 ? p.toFixed(4) : p >= .01 ? p.toFixed(5) : p.toFixed(8);
-const pc = (a, b) => (a - b) / b * 100;
-const sg = n => (n > 0 ? "+" : "") + n.toFixed(2) + "%";
-const nm = s => s.replace(/USDT$/, "");
-const ago = t => {
-  const m = Math.round((Date.now() / 1e3 - t) / 60);
-  return m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.round(m / 60) + " h ago";
-};
-const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-
-// ======================= TOAST NOTIFICATIONS =======================
-function showToast(message, type = 'info', duration = 3000) {
-  const container = $('#toastContainer');
-  const toast = document.createElement('div');
-  toast.className = `toast ${type}`;
-  
-  const icons = {
-    success: '✅',
-    error: '❌',
-    info: 'ℹ️'
-  };
-  
-  toast.innerHTML = `
-    <span class="toast-icon">${icons[type]}</span>
-    <span class="toast-message">${message}</span>
-  `;
-  
-  container.appendChild(toast);
-  
-  setTimeout(() => {
-    toast.style.animation = 'slideInRight 0.3s ease reverse';
-    setTimeout(() => toast.remove(), 300);
-  }, duration);
+// ======================= 🔴 LIVE MARKET (Direct Binance) =======================
+async function fetchLiveMarket(){
+  try{
+    const r=await fetch("https://api.binance.com/api/v3/ticker/24hr");
+    if(!r.ok) return null;
+    const all=await r.json();
+    const ST=new Set(["USDC","FDUSD","TUSD","USDP","DAI","BUSD","USDE","USD1","XUSD","PYUSD","EUR","AEUR","EURI","UST","USDS","BFUSD","RLUSD","WBTC","WBETH","WETH","BTCB","EURUSDT","GBPUSDT","AUDUSDT","JPYUSDT"]);
+    const rows=all.filter(t=>t.symbol.endsWith("USDT")&&!ST.has(t.symbol.slice(0,-4))&&parseFloat(t.quoteVolume)>5000000)
+      .map(t=>({s:t.symbol,p:parseFloat(t.lastPrice),c:parseFloat(t.priceChangePercent),v:parseFloat(t.quoteVolume),h:parseFloat(t.highPrice),l:parseFloat(t.lowPrice)}));
+    rows.sort((a,b)=>Math.abs(b.c)-Math.abs(a.c));
+    LIVE_DATA={t:Date.now(),rows:rows.slice(0,40)};
+    LIVE_TIME=Date.now();
+    if(tab==="live") render();
+    return LIVE_DATA;
+  }catch(e){return null;}
 }
 
-// ======================= COUNTDOWN TIMER =======================
-function updateCountdown() {
-  const now = Date.now();
-  const diff = Math.max(0, nextScanTime - now);
-  const minutes = Math.floor(diff / 60000);
-  const seconds = Math.floor((diff % 60000) / 1000);
-  
-  const countdownEl = $('#countdown-value');
-  if (countdownEl) {
-    countdownEl.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+function calculateLiveSignal(coin){
+  const change=coin.c;
+  const volatility=((coin.h-coin.l)/coin.l)*100;
+  const strength=Math.abs(change);
+  let side=null, confidence=0, reason="";
+  if(change>3 && volatility>5){
+    side="BUY"; confidence=Math.min(95, strength*2+volatility);
+    reason=`Strong momentum +${change.toFixed(1)}%`;
+  }else if(change<-3 && volatility>5){
+    side="SELL"; confidence=Math.min(95, strength*2+volatility);
+    reason=`Strong drop ${change.toFixed(1)}%`;
+  }else if(change>1.5 && coin.v>50000000){
+    side="BUY"; confidence=strength*1.5;
+    reason=`Moderate bullish + volume`;
+  }else if(change<-1.5 && coin.v>50000000){
+    side="SELL"; confidence=strength*1.5;
+    reason=`Moderate bearish + volume`;
   }
-  
-  if (diff <= 0) {
-    nextScanTime = Date.now() + 300000; // Reset to 5 minutes
+  if(!side) return null;
+  const entry=coin.p;
+  const slPct=1.5, tpPct=3.0;
+  const sl=side==="BUY"?entry*(1-slPct/100):entry*(1+slPct/100);
+  const tp=side==="BUY"?entry*(1+tpPct/100):entry*(1-tpPct/100);
+  return {sym:coin.s, side, entry, sl, tp, confidence:Math.round(confidence), change:change, reason, volume:coin.v, high:coin.h, low:coin.l};
+}
+
+async function load(){
+  const errs=[];
+  for(const u of URLS){
+    try{const r=await fetch(u+"?t="+Date.now());if(r.ok){D=await r.json();render();return}errs.push(u+" → HTTP "+r.status)}catch(x){errs.push(u+" → "+x)}
   }
+  $("#app").innerHTML='<p class="empty">No data yet. The bot has not published dashboard.json, or it could not be read.<br><br>Tried:<br>'+errs.map(x=>"• "+e(x)).join("<br>")+'<br><br>HTTP 404 means the file is not on that branch yet: check the latest Actions run for a red step.</p>';
 }
 
-setInterval(updateCountdown, 1000);
-
-// ======================= COPY TO CLIPBOARD =======================
-function copyToClipboard(text) {
-  navigator.clipboard.writeText(text).then(() => {
-    showToast('Copied to clipboard!', 'success');
-  }).catch(() => {
-    showToast('Failed to copy', 'error');
-  });
+function fng(v){return v<=25?"Extreme fear":v<=45?"Fear":v<=55?"Neutral":v<=75?"Greed":"Extreme greed"}
+function render(){
+  if(tab==="live"){renderLive();return;}
+  $("#upd").textContent=`Updated ${ago(D.t)} · ${D.interval} setups on closed candles`;
+  const m=D.macro||{},ch=[];
+  if(D.mode&&D.mode.cautious)ch.push(`Cautious mode: only GREAT signals (last ${D.mode.n} trades: ${D.mode.wins} won)`);
+  if(D.blocked)ch.push(`Portfolio limit held back ${D.blocked}`);
+  if(D.engine&&D.engine!="legacy")ch.push(`Engine: ${D.engine}`);
+  if(D.trading&&!D.trading.signals_enabled)ch.push("Signals switched off");
+  if(D.config&&!D.config.ok)ch.push(`Config: ${D.config.errors.length} problem(s), see Config page`);
+  ch.push("Paper signals only");
+  if(m.fng!=null)ch.push(`Fear & Greed ${m.fng} (${fng(m.fng)})`);
+  if(m.epu_z!=null)ch.push(`Policy uncertainty ${m.epu_z>=1.5?"high":m.epu_z<=-1?"low":"normal"} (z ${m.epu_z.toFixed(1)})`);
+  $("#chips").innerHTML=ch.map(x=>`<span class="chip">${x}</span>`).join("");
+  $("#app").innerHTML=health()+stats()+`<nav>${[["sig","Signals"],["live","🔴 Live"],["mkt","Market"],["his","History"]].map(([k,l])=>`<button data-t="${k}" class="${tab==k?"on":""}">${l}</button>`).join("")}</nav>`+(tab=="sig"?sig():tab=="mkt"?mkt():his());
+  if(tab=="his")drawEq();
 }
 
-function copyTradeDetails(sym, side, entry, sl, tp) {
-  const text = `${sym} | ${side} | Entry: ${entry} | SL: ${sl} | TP: ${tp}`;
-  copyToClipboard(text);
-}
-
-// ======================= CSV EXPORT =======================
-function exportHistoryCSV() {
-  if (!D.history || D.history.length === 0) {
-    showToast('No history to export', 'error');
+function renderLive(){
+  if(!LIVE_DATA){
+    $("#app").innerHTML='<h2>🔴 Live Market Signals</h2><p class="empty">Loading live data from Binance…</p>';
     return;
   }
-  
-  const headers = ['Symbol', 'Side', 'Grade', 'Result', 'PnL %', 'Entry', 'Exit', 'Opened', 'Closed', 'Duration (min)'];
-  const rows = D.history.map(t => [
-    t.sym,
-    t.side,
-    t.grade || '',
-    t.result,
-    t.pnl.toFixed(2),
-    t.entry || '',
-    t.exit || '',
-    new Date(t.opened * 1000).toISOString(),
-    new Date(t.closed * 1000).toISOString(),
-    Math.round((t.closed - t.opened) / 60)
-  ]);
-  
-  const csv = [headers, ...rows].map(row => row.join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `trade_history_${new Date().toISOString().split('T')[0]}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-  
-  showToast('History exported successfully!', 'success');
-}
-
-// ======================= DATA LOADING =======================
-async function load() {
-  const errs = [];
-  for (const u of URLS) {
-    try {
-      const r = await fetch(u + "?t=" + Date.now());
-      if (r.ok) {
-        D = await r.json();
-        nextScanTime = (D.t + 300) * 1000; // Next scan in 5 minutes
-        render();
-        return;
-      }
-      errs.push(u + " → HTTP " + r.status);
-    } catch (x) {
-      errs.push(u + " → " + x);
-    }
-  }
-  $("#app").innerHTML = '<p class="empty">No data yet. The bot has not published dashboard.json, or it could not be read.<br><br>Tried:<br>' + errs.map(x => "• " + e(x)).join("<br>") + '</p>';
-}
-
-function fng(v) {
-  return v <= 25 ? "Extreme fear" : v <= 45 ? "Fear" : v <= 55 ? "Neutral" : v <= 75 ? "Greed" : "Extreme greed";
-}
-
-function render() {
-  $("#upd").textContent = `Updated ${ago(D.t)} · ${D.interval} setups on closed candles`;
-  const m = D.macro || {}, ch = [];
-  if (D.mode && D.mode.cautious) ch.push(`⚠️ Cautious mode: only GREAT signals (last ${D.mode.n} trades: ${D.mode.wins} won)`);
-  if (D.blocked) ch.push(`🚫 Portfolio limit held back ${D.blocked}`);
-  if (D.engine && D.engine != "legacy") ch.push(`🧪 Engine: ${D.engine}`);
-  if (D.trading && !D.trading.signals_enabled) ch.push("🔕 Signals switched off");
-  if (D.config && !D.config.ok) ch.push(`⚙️ Config: ${D.config.errors.length} problem(s), see Config page`);
-  ch.push("📄 Paper signals only");
-  if (m.fng != null) ch.push(`😱 Fear & Greed ${m.fng} (${fng(m.fng)})`);
-  $("#chips").innerHTML = ch.map(x => `<span class="chip">${x}</span>`).join("");
-  $("#app").innerHTML = health() + stats() + `<nav>${[["sig","Signals"],["mkt","Market"],["his","History"]].map(([k,l]) => `<button data-t="${k}" class="${tab==k?"on":""}">${l}</button>`).join("")}</nav>` + (tab == "sig" ? sig() : tab == "mkt" ? mkt() : his());
-  if (tab == "his") drawEq();
-}
-
-function health() {
-  const age = (Date.now() / 1e3 - D.t) / 60, x = D.health || {}, ok = age < 15, warn = age < 40;
-  return `<section class="stats" style="display:block">
-    <b class="${ok?"ps":warn?"":"nt"}">● ${ok?"Bot is running":warn?"Bot is running slowly":"Bot may have stopped"}</b>
-    <div class="r2">Last update ${ago(D.t)} · ${x.coins ?? "–"} coins scanned · ${D.open.length} open trades${x.errors && x.errors.length ? ` · no data for ${e(x.errors.map(nm).join(", "))}` : ""}${D.mode && D.mode.cautious ? " · cautious mode" : ""}${x.quiet ? " · quiet hours" : ""}</div>
-    ${ok ? "" : '<div class="r2">If this stays red, open the Actions tab on GitHub and check the latest run. See the Help page.</div>'}
-  </section>`;
-}
-
-function stats() {
-  const s = D.stats, tp = s.tp || 0, sl = s.sl || 0, ex = s.exp || 0, ac = s.auto_close || 0, mc = s.manual_close || 0;
-  const dec = tp + sl, wr = dec ? tp / dec * 100 : null;
-  const g = o => Object.entries(o || {}).map(([k, v]) => `${k} ${v.tp}–${v.sl}`).join(" · ");
-  return `<section class="stats">
-    <div class="big"><b>${wr == null ? "–" : wr.toFixed(0) + "%"}</b><small>win rate · break-even is 33% at 1:2</small></div>
-    <div class="kv">
-      <span>Won / lost / expired</span><b>${tp} / ${sl} / ${ex}</b>
-      <span>Auto / Manual close</span><b>${ac} / ${mc}</b>
-      <span>Net P/L (sum)</span><b class="${(s.pnl||0)<0?"nt":"ps"}">${sg(s.pnl||0)}</b>
-      ${g(s.sides) ? `<span>Buy · Sell</span><b>${g(s.sides)}</b>` : ""}
-      ${g(s.grades) ? `<span>Grades</span><b>${g(s.grades)}</b>` : ""}
-      ${s.post_n ? `<span>Fake-outs</span><b>${s.fake||0} of ${s.post_n}</b>` : ""}
-    </div>
-  </section>`;
-}
-
-function sig() {
-  const px = {};
-  D.coins.forEach(c => px[c.s] = c.p);
-  const open = D.open.map(t => {
-    const p = px[t.sym] ?? t.entry, buy = t.side == "BUY", pl = buy ? pc(p, t.entry) : pc(t.entry, p);
-    const isManual = t.grade === "MANUAL";
-    return `<div class="row ${buy?"buy":"sell"}">
-      <div class="r1">
-        <span>
-          <b>${nm(t.sym)}</b>
-          <span class="tag ${buy?"buy":"sell"}">${t.side}</span>
-          <span class="tag ${isManual?"MANUAL":(t.grade||"")}">${isManual?"MANUAL":(t.grade||"")}</span>
-          <a href="https://www.binance.com/en/trade/${t.sym}" target="_blank" class="exchange-link" onclick="event.stopPropagation()">🔗 Trade</a>
-        </span>
-        <div style="display:flex;align-items:center;gap:6px">
-          <b class="${pl<0?"nt":"ps"}">${sg(pl)}</b>
-          <button class="copy-btn" onclick="event.stopPropagation();copyTradeDetails('${t.sym}','${t.side}',${t.entry},${t.sl},${t.tp})">📋 Copy</button>
-          <button class="close-btn" onclick="event.stopPropagation();manualClose('${t.sym}','${t.side}',${t.entry})">Close</button>
-        </div>
-      </div>
-      <div class="r2">Entry ${f(t.entry)} · Stop ${f(t.sl)} (${sg(pc(t.sl,t.entry))}) · Target ${f(t.tp)} (${sg(pc(t.tp,t.entry))})</div>
-    </div>`;
-  }).join("");
-  
-  const rated = [...D.rated].sort((a, b) => b.total - a.total).map(r => {
-    const buy = r.side == "BUY";
-    return `<button class="row ${buy?"buy":"sell"} ${r.ok?"":"off"}" data-s="${r.sym}">
-      <div class="r1">
-        <span>
-          <b>${nm(r.sym)}</b>
-          <span class="tag ${buy?"buy":"sell"}">${r.side}</span>
-          ${r.ok ? `<span class="tag ${r.grade}">${r.grade}</span>` : ""}
-        </span>
-        <b>${r.total}%</b>
-      </div>
-      <div class="bar ${buy?"":"sell"}"><i style="width:${r.total}%"></i></div>
-      <div class="r2">${r.layers}/${r.avail} timeframe layers agree · ${r.ok ? "signal sent" : r.total < D.limits.good ? "score below " + D.limits.good + "%" : "too few layers agree"}</div>
+  const age=Math.round((Date.now()-LIVE_TIME)/1000);
+  const signals=LIVE_DATA.rows.map(calculateLiveSignal).filter(s=>s!==null).sort((a,b)=>b.confidence-a.confidence);
+  const up=LIVE_DATA.rows.filter(x=>x.c>0).length;
+  const dn=LIVE_DATA.rows.filter(x=>x.c<0).length;
+  const list=signals.map(s=>{
+    const buy=s.side==="BUY";
+    return `<button class="row ${buy?"buy":"sell"}" onclick="addLiveSignal('${s.sym}','${s.side}',${s.entry},${s.sl},${s.tp})">
+      <div class="r1"><span><b>${nm(s.sym)}</b><span class="tag ${buy?"buy":"sell"}">${s.side}</span><span class="tag LIVE">LIVE</span></span>
+      <div style="display:flex;align-items:center;gap:6px">
+        <b class="${buy?"ps":"nt"}">${sg(s.change)}</b>
+        <button class="add-btn" onclick="event.stopPropagation();addLiveSignal('${s.sym}','${s.side}',${s.entry},${s.sl},${s.tp})">Add</button>
+      </div></div>
+      <div class="r2">Entry ${f(s.entry)} · Stop ${f(s.sl)} · Target ${f(s.tp)} · Confidence ${s.confidence}%</div>
+      <div class="r2">⚡ ${s.reason}</div>
     </button>`;
   }).join("");
-  
-  return `<h2>Open trades (${D.open.length})</h2>${open || '<p class="empty">No open trades.</p>'}
-  <button class="add-btn" onclick="openAddModal()">➕ Add Manual Signal</button>
-  <h2>Latest analysis, strongest first</h2>${rated || '<p class="empty">No setup strong enough this round.</p>'}`;
+  $("#upd").textContent=`Live · Updated ${age}s ago · ${signals.length} signals from ${LIVE_DATA.rows.length} coins`;
+  $("#chips").innerHTML=`<span class="chip">🟢 ${up} up</span><span class="chip">🔴 ${dn} down</span><span class="chip">⚡ Direct Binance</span><span class="chip">🔄 30s refresh</span>`;
+  $("#app").innerHTML=`<h2>🔴 Live Market Signals (${signals.length} active)</h2>
+  <p class="note" style="margin-bottom:12px">⚡ Signals from real-time Binance data. Click "Add" to add to your bot records. Entry/SL/TP auto-calculated with 1:2 ratio.</p>
+  ${list||'<p class="empty">No strong signals right now. Market is quiet.</p>'}
+  <p class="refresh-info">Next refresh in ${Math.max(0,30-age)}s</p>`;
 }
 
-function mkt() {
-  return `<h2>All ${D.coins.length} scanned coins · 1h score as % of maximum (88)</h2>` + [...D.coins].sort((a, b) => Math.abs(b.sc) - Math.abs(a.sc)).map(c => {
-    const p = Math.round(Math.abs(c.sc) / 88 * 100), buy = c.sc >= 0;
-    return `<button class="row ${buy?"buy":"sell"}" data-s="${c.s}">
-      <div class="r1">
-        <span>
-          <b>${nm(c.s)}</b>
-          <span class="r2">${f(c.p)}</span>
-          <a href="https://www.binance.com/en/trade/${c.s}" target="_blank" class="exchange-link" onclick="event.stopPropagation()">🔗 Trade</a>
-        </span>
-        <b class="${buy?"ps":"nt"}">${buy?"Bullish":"Bearish"} ${p}%</b>
-      </div>
-      <div class="bar ${buy?"":"sell"}"><i style="width:${p}%"></i></div>
-    </button>`;
-  }).join("");
-}
-
-function perf() {
-  const h = D.history || [];
-  if (h.length < 2) return "";
-  let eq = 0, pk = 0, dd = 0, gw = 0, gl = 0, w = 0;
-  h.forEach(t => {
-    eq += t.pnl;
-    pk = Math.max(pk, eq);
-    dd = Math.min(dd, eq - pk);
-    if (t.pnl > 0) { gw += t.pnl; w++; } else gl -= t.pnl;
-  });
-  return `<section class="stats" style="display:block">
-    <b>Performance · last ${h.length} trades</b>
-    <canvas id="eq" style="height:90px;margin:8px 0;border:0"></canvas>
-    <div class="r2">Net ${sg(eq)} · win rate ${(w/h.length*100).toFixed(0)}% · profit factor ${gl?(gw/gl).toFixed(2):"–"} · average ${sg(eq/h.length)} per trade · worst drop ${sg(dd)}</div>
-  </section>`;
-}
-
-function drawEq() {
-  const cv = $("#eq");
-  if (!cv || !D.history || D.history.length < 2) return;
-  const cx = cv.getContext("2d"), W = cv.clientWidth, H = 90, R = devicePixelRatio || 1;
-  cv.width = W * R; cv.height = H * R; cx.scale(R, R);
-  let e = 0; const c = [0];
-  D.history.forEach(t => { e += t.pnl; c.push(e); });
-  const hi = Math.max(...c, 0), lo = Math.min(...c, 0);
-  const X = i => 4 + i * (W - 8) / (c.length - 1);
-  const Y = v => H - 6 - (v - lo) / ((hi - lo) || 1) * (H - 12);
-  cx.strokeStyle = css("--ln");
-  cx.beginPath(); cx.moveTo(0, Y(0)); cx.lineTo(W, Y(0)); cx.stroke();
-  cx.strokeStyle = css(e >= 0 ? "--pos" : "--neg");
-  cx.lineWidth = 2;
-  cx.beginPath();
-  c.forEach((v, i) => i ? cx.lineTo(X(i), Y(v)) : cx.moveTo(X(i), Y(v)));
-  cx.stroke();
-}
-
-function v2card() {
-  const v = D.stats && D.stats.v2;
-  if (!v) return "";
-  const f = x => `✅ ${x.tp} · ❌ ${x.sl} · ⌛ ${x.exp}`;
-  return `<section class="stats" style="display:block">
-    <b>Engine V2 (${D.engine}) on closed trades</b>
-    <div class="r2">V2 would have passed: ${f(v.pass)}<br>V2 would have rejected: ${f(v.reject)}<br>Compare the two before trusting V2.</div>
-  </section>`;
-}
-
-function his() {
-  const h = [...D.history].reverse();
-  if (!h.length) return '<button class="export-btn" onclick="exportHistoryCSV()">📥 Export History (CSV)</button><p class="empty">No closed trades yet. Results appear here when a stop-loss or target is hit.</p>';
-  const ic = {
-    tp: "✅ Target hit",
-    sl: "❌ Stop hit",
-    exp: "⌛ Expired",
-    auto_close: "🌊 Auto-closed (Market Trend)",
-    manual_close: "🖱️ Manually closed"
-  };
-  return `<button class="export-btn" onclick="exportHistoryCSV()">📥 Export History (CSV)</button>` + perf() + v2card() + h.map(t => `<div class="row ${t.side=="BUY"?"buy":"sell"}">
-    <div class="r1">
-      <span>
-        <b>${nm(t.sym)}</b>
-        <span class="tag ${t.side=="BUY"?"buy":"sell"}">${t.side}</span>
-        <span class="tag ${t.grade||""}">${t.grade||""}</span>
-      </span>
-      <b class="${t.pnl<0?"nt":"ps"}">${sg(t.pnl)}</b>
-    </div>
-    <div class="r2">${ic[t.result]||t.result} · best move in favor ${sg(t.mfe||0)}${t.score?` · score ${t.score}%`:""} · ${ago(t.closed)}</div>
-  </div>`).join("");
-}
-
-const meter = (l, v, c) => {
-  const p = Math.max(-100, Math.min(100, v / c * 100));
-  return `<div class="m">
-    <span>${l}</span>
-    <span class="mb"><i class="${p<0?"neg":"pos"}" style="${p<0?"right":"left"}:50%;width:${Math.abs(p)/2}%"></i></span>
-    <b class="${p<0?"nt":"ps"}">${p>0?"+":""}${Math.round(p)}%</b>
-  </div>`;
-};
-
-const ORDER = ["1M","1w","1d","12h","4h","1h","30m","15m","5m","3m","1m","1s"];
-
-function sheet(sym) {
-  cur = sym;
-  const r = D.rated.find(x => x.sym == sym), o = D.open.find(x => x.sym == sym), c = D.coins.find(x => x.s == sym);
-  const pt = r ? r.pt : (c ? c.pt : {});
-  const side = r ? r.side : o ? o.side : (c && c.sc < 0 ? "SELL" : "BUY");
-  const buy = side == "BUY", sgn = buy ? 1 : -1;
-  const lv = o || r, price = c ? c.p : (lv ? lv.entry : 0);
-  let h = `<div class="top">
-    <div>
-      <h1>${nm(sym)}/USDT</h1>
-      <div class="sub">Price ${f(price)} · ${r||o?"signal side":"leaning"}: ${buy?"buy":"sell"}</div>
-    </div>
-    <button class="x" data-x="1">Close</button>
-  </div>
-  <div class="tfs">${["15m","1h","4h","1d"].map(t => `<button data-f="${t}" class="${tf==t?"on":""}">${t}</button>`).join("")}</div>
-  <canvas id="cv"></canvas>`;
-  if (lv) h += `<div class="lv">
-    <div>Entry<b>${f(lv.entry)}</b></div>
-    <div>Stop-loss<b class="nt">${f(lv.sl)} (${sg(pc(lv.sl,lv.entry))})</b></div>
-    <div>Target<b class="ps">${f(lv.tp)} (${sg(pc(lv.tp,lv.entry))})</b></div>
-  </div>`;
-  const tot = r ? r.total : c ? Math.round(Math.abs(c.sc) / 88 * 100) : 0;
-  h += `<h2>${r ? `Final score ${tot}% · ${r.ok ? r.grade + " signal" : "not sent"}` : `1h score ${tot}% of maximum`}</h2>
-  <p class="note" style="margin:0 0 6px">${r ? "Right (+) supports the signal, left (−) argues against it." : "Right (+) is bullish, left (−) is bearish."}</p>`;
-  Object.entries(D.caps).forEach(([k, cap]) => { if (k in pt) h += meter(k, pt[k], cap); });
-  if (r) h += meter("Timeframes", r.mtf_pts, 10);
-  if (r && r.v2) {
-    const w = (D.config && D.config.effective && D.config.effective.signal_quality.weights) || {}, tot = Object.values(w).reduce((a, b) => a + b, 0) || 100, K = {risk_reward: "rr"};
-    h += `<h2>Signal Quality V2 · score ${Math.round(r.v2.score)}/100 · ${r.v2.verdict}</h2>` + Object.entries(r.v2.parts).map(([k, p]) => meter(k.replace("_", " "), p, (w[K[k] || k] || 10) * 100 / tot)).join("") + (r.v2.reasons.length ? `<ul>${r.v2.reasons.map(x => `<li>${e(x)}</li>`).join("")}</ul>` : "");
+function addLiveSignal(sym,side,entry,sl,tp){
+  if(confirm(`Add ${sym} ${side} to your records?\nEntry: ${entry}\nSL: ${sl}\nTP: ${tp}`)){
+    // Here you would call your GitHub API to add the signal
+    alert(`Signal added! (Connect to your GitHub API to save)`);
+    // Example: call your manual_action workflow
   }
-  if (r) {
-    h += `<h2>Timeframes (${r.layers}/${r.avail} layers agree)</h2><div class="lad">` + ORDER.map(t => {
-      const d = t == "1h" ? sgn : r.dirs[t];
-      return `<span class="${d==null?"":d==sgn?"ok":"bad"}">${t} ${d==null?"–":d==sgn?"✓":"✗"}</span>`;
-    }).join("") + `</div>`;
-    if (r.why.length) h += `<h2>Why</h2><ul>${r.why.map(x => `<li>${e(x)}</li>`).join("")}</ul>`;
-    if (r.against.length) h += `<h2>Against</h2><ul>${r.against.map(x => `<li>${e(x)}</li>`).join("")}</ul>`;
-    if (r.notes.length) h += `<p class="note">${e(r.notes.join(" · "))}</p>`;
-  }
-  h += `<p class="note">Analysis only, not financial advice. Signals can be wrong.</p>`;
-  $("#shm").innerHTML = h;
-  $("#sh").hidden = false;
-  $("#sh").scrollTop = 0;
-  document.body.style.overflow = "hidden";
-  draw(sym, tf, lv ? [{n: "Entry", p: lv.entry, c: "--ink"}, {n: "Stop", p: lv.sl, c: "--neg"}, {n: "Target", p: lv.tp, c: "--pos"}] : []);
 }
 
-async function klines(sym, itv) {
-  for (const h of ["https://data-api.binance.vision", "https://api.binance.com"]) {
-    try {
-      const r = await fetch(`${h}/api/v3/klines?symbol=${sym}&interval=${itv}&limit=320`);
-      if (r.ok) return (await r.json()).map(k => ({o: +k[1], h: +k[2], l: +k[3], c: +k[4]}));
-    } catch (x) {}
+function health(){
+  const age=(Date.now()/1e3-D.t)/60,x=D.health||{},ok=age<15,warn=age<40;
+  return `<section class="stats" style="display:block"><b class="${ok?"ps":warn?"":"nt"}">● ${ok?"Bot is running":warn?"Bot is running slowly":"Bot may have stopped"}</b>
+  <div class="r2">Last update ${ago(D.t)} · ${x.coins??"–"} coins scanned · ${D.open.length} open trades${x.errors&&x.errors.length?` · no data for ${e(x.errors.map(nm).join(", "))}`:""}${D.mode&&D.mode.cautious?" · cautious mode":""}${x.quiet?" · quiet hours":""}</div>
+  ${ok?"":'<div class="r2">If this stays red, open the Actions tab on GitHub and check the latest run. See the Help page.</div>'}</section>`;
+}
+function stats(){
+  const s=D.stats,tp=s.tp||0,sl=s.sl||0,ex=s.exp||0,dec=tp+sl,wr=dec?tp/dec*100:null;
+  const g=o=>Object.entries(o||{}).map(([k,v])=>`${k} ${v.tp}–${v.sl}`).join(" · ");
+  return `<section class="stats"><div class="big"><b>${wr==null?"–":wr.toFixed(0)+"%"}</b><small>win rate · break-even is 33% at 1:2</small></div><div class="kv">
+  <span>Won / lost / expired</span><b>${tp} / ${sl} / ${ex}</b>
+  <span>Net P/L (sum)</span><b class="${(s.pnl||0)<0?"nt":"ps"}">${sg(s.pnl||0)}</b>
+  ${g(s.sides)?`<span>Buy · Sell</span><b>${g(s.sides)}</b>`:""}${g(s.grades)?`<span>Grades</span><b>${g(s.grades)}</b>`:""}
+  ${s.post_n?`<span>Fake-outs</span><b>${s.fake||0} of ${s.post_n}</b>`:""}</div></section>`;
+}
+
+function sig(){
+  const px={};D.coins.forEach(c=>px[c.s]=c.p);
+  const open=D.open.map(t=>{
+    const p=px[t.sym]??t.entry,buy=t.side=="BUY",pl=buy?pc(p,t.entry):pc(t.entry,p);
+    return `<button class="row ${buy?"buy":"sell"}" data-s="${t.sym}"><div class="r1"><span><b>${nm(t.sym)}</b><span class="tag ${buy?"buy":"sell"}">${t.side}</span><span class="tag ${t.grade}">${t.grade||""}</span></span><b class="${pl<0?"nt":"ps"}">${sg(pl)}</b></div>
+    <div class="r2">Entry ${f(t.entry)} · Stop ${f(t.sl)} (${sg(pc(t.sl,t.entry))}) · Target ${f(t.tp)} (${sg(pc(t.tp,t.entry))})</div></button>`}).join("");
+  const rated=[...D.rated].sort((a,b)=>b.total-a.total).map(r=>{
+    const buy=r.side=="BUY";
+    return `<button class="row ${buy?"buy":"sell"} ${r.ok?"":"off"}" data-s="${r.sym}"><div class="r1"><span><b>${nm(r.sym)}</b><span class="tag ${buy?"buy":"sell"}">${r.side}</span>${r.ok?`<span class="tag ${r.grade}">${r.grade}</span>`:""}</span><b>${r.total}%</b></div>
+    <div class="bar ${buy?"":"sell"}"><i style="width:${r.total}%"></i></div>
+    <div class="r2">${r.layers}/${r.avail} timeframe layers agree · ${r.ok?"signal sent":r.total<D.limits.good?"score below "+D.limits.good+"%":"too few layers agree"}</div></button>`}).join("");
+  return `<h2>Open trades (${D.open.length})</h2>${open||'<p class="empty">No open trades.</p>'}<h2>Latest analysis, strongest first</h2>${rated||'<p class="empty">No setup strong enough this round.</p>'}`;
+}
+
+function mkt(){
+  return `<h2>All ${D.coins.length} scanned coins · 1h score as % of maximum (88)</h2>`+[...D.coins].sort((a,b)=>Math.abs(b.sc)-Math.abs(a.sc)).map(c=>{
+    const p=Math.round(Math.abs(c.sc)/88*100),buy=c.sc>=0;
+    return `<button class="row ${buy?"buy":"sell"}" data-s="${c.s}"><div class="r1"><span><b>${nm(c.s)}</b> <span class="r2">${f(c.p)}</span><a href="https://www.binance.com/en/trade/${c.s}" target="_blank" class="trade-link" onclick="event.stopPropagation()">🔗 Trade</a></span><b class="${buy?"ps":"nt"}">${buy?"Bullish":"Bearish"} ${p}%</b></div><div class="bar ${buy?"":"sell"}"><i style="width:${p}%"></i></div></button>`}).join("");
+}
+
+function perf(){
+  const h=D.history||[];if(h.length<2)return "";
+  let eq=0,pk=0,dd=0,gw=0,gl=0,w=0;
+  h.forEach(t=>{eq+=t.pnl;pk=Math.max(pk,eq);dd=Math.min(dd,eq-pk);if(t.pnl>0){gw+=t.pnl;w++}else gl-=t.pnl});
+  return `<section class="stats" style="display:block"><b>Performance · last ${h.length} trades</b><canvas id="eq" style="height:90px;margin:8px 0;border:0"></canvas>
+  <div class="r2">Net ${sg(eq)} · win rate ${(w/h.length*100).toFixed(0)}% · profit factor ${gl?(gw/gl).toFixed(2):"–"} · average ${sg(eq/h.length)} per trade · worst drop ${sg(dd)}</div></section>`;
+}
+function drawEq(){
+  const cv=$("#eq");if(!cv||!D.history||D.history.length<2)return;
+  const cx=cv.getContext("2d"),W=cv.clientWidth,H=90,R=devicePixelRatio||1;cv.width=W*R;cv.height=H*R;cx.scale(R,R);
+  let e=0;const c=[0];D.history.forEach(t=>{e+=t.pnl;c.push(e)});
+  const hi=Math.max(...c,0),lo=Math.min(...c,0),X=i=>4+i*(W-8)/(c.length-1),Y=v=>H-6-(v-lo)/((hi-lo)||1)*(H-12);
+  cx.strokeStyle=css("--ln");cx.beginPath();cx.moveTo(0,Y(0));cx.lineTo(W,Y(0));cx.stroke();
+  cx.strokeStyle=css(e>=0?"--pos":"--neg");cx.lineWidth=2;cx.beginPath();c.forEach((v,i)=>i?cx.lineTo(X(i),Y(v)):cx.moveTo(X(i),Y(v)));cx.stroke();
+}
+function v2card(){
+  const v=D.stats&&D.stats.v2;if(!v)return "";const f=x=>`✅ ${x.tp} · ❌ ${x.sl} · ⌛ ${x.exp}`;
+  return `<section class="stats" style="display:block"><b>Engine V2 (${D.engine}) on closed trades</b><div class="r2">V2 would have passed: ${f(v.pass)}<br>V2 would have rejected: ${f(v.reject)}<br>Compare the two before trusting V2.</div></section>`;
+}
+function his(){
+  const h=[...D.history].reverse();
+  if(!h.length)return '<p class="empty">No closed trades yet. Results appear here when a stop-loss or target is hit.</p>';
+  const ic={tp:"Target hit",sl:"Stop hit",exp:"Expired"};
+  return perf()+v2card()+h.map(t=>`<div class="row ${t.side=="BUY"?"buy":"sell"}"><div class="r1"><span><b>${nm(t.sym)}</b><span class="tag ${t.side=="BUY"?"buy":"sell"}">${t.side}</span><span class="tag ${t.grade}">${t.grade||""}</span><a href="https://www.binance.com/en/trade/${t.sym}" target="_blank" class="trade-link" onclick="event.stopPropagation()">🔗 Trade</a></span><b class="${t.pnl<0?"nt":"ps"}">${sg(t.pnl)}</b></div>
+  <div class="r2">${ic[t.result]} · best move in favor ${sg(t.mfe||0)}${t.score?` · score ${t.score}%`:""} · ${ago(t.closed)}</div></div>`).join("");
+}
+
+const meter=(l,v,c)=>{const p=Math.max(-100,Math.min(100,v/c*100));return `<div class="m"><span>${l}</span><span class="mb"><i class="${p<0?"neg":"pos"}" style="${p<0?"right":"left"}:50%;width:${Math.abs(p)/2}%"></i></span><b class="${p<0?"nt":"ps"}">${p>0?"+":""}${Math.round(p)}%</b></div>`};
+const ORDER=["1M","1w","1d","12h","4h","1h","30m","15m","5m","3m","1m","1s"];
+
+function sheet(sym){
+  cur=sym;
+  const r=D.rated.find(x=>x.sym==sym),o=D.open.find(x=>x.sym==sym),c=D.coins.find(x=>x.s==sym);
+  const pt=r?r.pt:(c?c.pt:{}),side=r?r.side:o?o.side:(c&&c.sc<0?"SELL":"BUY"),buy=side=="BUY",sgn=buy?1:-1;
+  const lv=o||r,price=c?c.p:(lv?lv.entry:0);
+  let h=`<div class="top"><div><h1>${nm(sym)}/USDT</h1><div class="sub">Price ${f(price)} · ${r||o?"signal side":"leaning"}: ${buy?"buy":"sell"}</div></div><button class="x" data-x="1">Close</button></div>
+  <div class="tfs">${["15m","1h","4h","1d"].map(t=>`<button data-f="${t}" class="${tf==t?"on":""}">${t}</button>`).join("")}</div><canvas id="cv"></canvas>`;
+  if(lv)h+=`<div class="lv"><div>Entry<b>${f(lv.entry)}</b></div><div>Stop-loss<b class="nt">${f(lv.sl)} (${sg(pc(lv.sl,lv.entry))})</b></div><div>Target<b class="ps">${f(lv.tp)} (${sg(pc(lv.tp,lv.entry))})</b></div></div>`;
+  const tot=r?r.total:c?Math.round(Math.abs(c.sc)/88*100):0;
+  h+=`<h2>${r?`Final score ${tot}% · ${r.ok?r.grade+" signal":"not sent"}`:`1h score ${tot}% of maximum`}</h2><p class="note" style="margin:0 0 6px">${r?"Right (+) supports the signal, left (−) argues against it.":"Right (+) is bullish, left (−) is bearish."}</p>`;
+  Object.entries(D.caps).forEach(([k,cap])=>{if(k in pt)h+=meter(k,pt[k],cap)});
+  if(r)h+=meter("Timeframes",r.mtf_pts,10);
+  if(r&&r.v2){
+    const w=(D.config&&D.config.effective&&D.config.effective.signal_quality.weights)||{},tot=Object.values(w).reduce((a,b)=>a+b,0)||100,K={risk_reward:"rr"};
+    h+=`<h2>Signal Quality V2 · score ${Math.round(r.v2.score)}/100 · ${r.v2.verdict}</h2>`+Object.entries(r.v2.parts).map(([k,p])=>meter(k.replace("_"," "),p,(w[K[k]||k]||10)*100/tot)).join("")
+      +(r.v2.reasons.length?`<ul>${r.v2.reasons.map(x=>`<li>${e(x)}</li>`).join("")}</ul>`:"");
+  }
+  if(r){
+    h+=`<h2>Timeframes (${r.layers}/${r.avail} layers agree)</h2><div class="lad">`+ORDER.map(t=>{
+      const d=t=="1h"?sgn:r.dirs[t];return `<span class="${d==null?"":d==sgn?"ok":"bad"}">${t} ${d==null?"–":d==sgn?"✓":"✗"}</span>`}).join("")+`</div>`;
+    if(r.why.length)h+=`<h2>Why</h2><ul>${r.why.map(x=>`<li>${e(x)}</li>`).join("")}</ul>`;
+    if(r.against.length)h+=`<h2>Against</h2><ul>${r.against.map(x=>`<li>${e(x)}</li>`).join("")}</ul>`;
+    if(r.notes.length)h+=`<p class="note">${e(r.notes.join(" · "))}</p>`;
+  }
+  h+=`<p class="note">Analysis only, not financial advice. Signals can be wrong.</p>`;
+  $("#shm").innerHTML=h;$("#sh").hidden=false;$("#sh").scrollTop=0;document.body.style.overflow="hidden";
+  draw(sym,tf,lv?[{n:"Entry",p:lv.entry,c:"--ink"},{n:"Stop",p:lv.sl,c:"--neg"},{n:"Target",p:lv.tp,c:"--pos"}]:[]);
+}
+
+async function klines(sym,itv){
+  for(const h of ["https://data-api.binance.vision","https://api.binance.com"]){
+    try{const r=await fetch(`${h}/api/v3/klines?symbol=${sym}&interval=${itv}&limit=320`);if(r.ok)return(await r.json()).map(k=>({o:+k[1],h:+k[2],l:+k[3],c:+k[4]}))}catch(x){}
   }
   return null;
 }
 
-async function draw(sym, itv, lv) {
-  const cv = $("#cv"), cx = cv.getContext("2d"), W = cv.clientWidth, H = 280, R = devicePixelRatio || 1;
-  cv.width = W * R; cv.height = H * R; cx.scale(R, R); cx.font = "11px Inter, sans-serif";
-  const k = await klines(sym, itv);
-  if (cur != sym) return;
-  if (!k) {
-    cx.fillStyle = css("--mut");
-    cx.fillText("Chart unavailable: Binance could not be reached from this browser.", 10, 30);
-    return;
-  }
-  const ema = (a, n) => {
-    const m = 2 / (n + 1), o = [a[0]];
-    for (let i = 1; i < a.length; i++) o.push(a[i] * m + o[i-1] * (1 - m));
-    return o;
-  };
-  const cl = k.map(x => x.c), e50 = ema(cl, 50), e200 = ema(cl, 200);
-  const N = Math.min(100, k.length), s = k.length - N, v = k.slice(s);
-  let hi = Math.max(...v.map(x => x.h)), lo = Math.min(...v.map(x => x.l));
-  lv.forEach(l => { hi = Math.max(hi, l.p); lo = Math.min(lo, l.p); });
-  const pad = (hi - lo) * .06; hi += pad; lo -= pad;
-  const X = i => 8 + (i + .5) * (W - 72) / N;
-  const Y = p => H - 14 - (p - lo) / (hi - lo) * (H - 28);
-  const bw = Math.max(1.5, (W - 72) / N * .62);
-  cx.strokeStyle = css("--ln"); cx.fillStyle = css("--mut");
-  for (let i = 0; i <= 4; i++) {
-    const p = lo + (hi - lo) * i / 4, y = Y(p);
-    cx.beginPath(); cx.moveTo(8, y); cx.lineTo(W - 62, y); cx.stroke();
-    cx.fillText(f(p), W - 60, y + 4);
-  }
-  v.forEach((x, i) => {
-    const up = x.c >= x.o, col = css(up ? "--pos" : "--neg");
-    cx.strokeStyle = cx.fillStyle = col;
-    cx.beginPath(); cx.moveTo(X(i), Y(x.h)); cx.lineTo(X(i), Y(x.l)); cx.stroke();
-    cx.fillRect(X(i) - bw/2, Math.min(Y(x.o), Y(x.c)), bw, Math.max(1, Math.abs(Y(x.o) - Y(x.c))));
-  });
-  [[e50, "#d8a21f"], [e200, "#6c7ee1"]].forEach(([a, col]) => {
-    cx.strokeStyle = col; cx.lineWidth = 1.4; cx.beginPath();
-    a.slice(s).forEach((p, i) => i ? cx.lineTo(X(i), Y(p)) : cx.moveTo(X(i), Y(p)));
-    cx.stroke();
-  });
-  cx.lineWidth = 1; cx.setLineDash([5, 4]);
-  lv.forEach(l => {
-    cx.strokeStyle = cx.fillStyle = css(l.c);
-    cx.beginPath(); cx.moveTo(8, Y(l.p)); cx.lineTo(W - 62, Y(l.p)); cx.stroke();
-    cx.fillText(l.n, 12, Y(l.p) - 3);
-  });
-  const lastClose = v[v.length - 1].c;
-  cx.strokeStyle = css("--curr"); cx.lineWidth = 1.5; cx.setLineDash([4, 4]);
-  cx.beginPath(); cx.moveTo(8, Y(lastClose)); cx.lineTo(W - 62, Y(lastClose)); cx.stroke();
-  cx.setLineDash([]); cx.fillStyle = css("--curr"); cx.font = "bold 12px Inter, sans-serif";
-  cx.fillText(`Current: ${f(lastClose)}`, 12, Y(lastClose) - 6);
-  cx.setLineDash([]); cx.fillStyle = css("--mut"); cx.font = "11px Inter, sans-serif";
-  cx.fillText(`${itv} · gold EMA50 · blue EMA200 · orange=current`, 10, H - 2);
+async function draw(sym,itv,lv){
+  const cv=$("#cv"),cx=cv.getContext("2d"),W=cv.clientWidth,H=250,R=devicePixelRatio||1;
+  cv.width=W*R;cv.height=H*R;cx.scale(R,R);cx.font="11px sans-serif";
+  const k=await klines(sym,itv);if(cur!=sym)return;
+  if(!k){cx.fillStyle=css("--mut");cx.fillText("Chart unavailable: Binance could not be reached from this browser.",10,30);return}
+  const ema=(a,n)=>{const m=2/(n+1),o=[a[0]];for(let i=1;i<a.length;i++)o.push(a[i]*m+o[i-1]*(1-m));return o};
+  const cl=k.map(x=>x.c),e50=ema(cl,50),e200=ema(cl,200),N=Math.min(100,k.length),s=k.length-N,v=k.slice(s);
+  let hi=Math.max(...v.map(x=>x.h)),lo=Math.min(...v.map(x=>x.l));
+  lv.forEach(l=>{hi=Math.max(hi,l.p);lo=Math.min(lo,l.p)});const pad=(hi-lo)*.06;hi+=pad;lo-=pad;
+  const X=i=>8+(i+.5)*(W-72)/N,Y=p=>H-14-(p-lo)/(hi-lo)*(H-28),bw=Math.max(1.5,(W-72)/N*.62);
+  cx.strokeStyle=css("--ln");cx.fillStyle=css("--mut");
+  for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4,y=Y(p);cx.beginPath();cx.moveTo(8,y);cx.lineTo(W-62,y);cx.stroke();cx.fillText(f(p),W-60,y+4)}
+  v.forEach((x,i)=>{const up=x.c>=x.o,col=css(up?"--pos":"--neg");cx.strokeStyle=cx.fillStyle=col;
+    cx.beginPath();cx.moveTo(X(i),Y(x.h));cx.lineTo(X(i),Y(x.l));cx.stroke();
+    cx.fillRect(X(i)-bw/2,Math.min(Y(x.o),Y(x.c)),bw,Math.max(1,Math.abs(Y(x.o)-Y(x.c))))});
+  [[e50,"#d8a21f"],[e200,"#6c7ee1"]].forEach(([a,col])=>{cx.strokeStyle=col;cx.lineWidth=1.4;cx.beginPath();
+    a.slice(s).forEach((p,i)=>i?cx.lineTo(X(i),Y(p)):cx.moveTo(X(i),Y(p)));cx.stroke()});
+  cx.lineWidth=1;cx.setLineDash([5,4]);
+  lv.forEach(l=>{cx.strokeStyle=cx.fillStyle=css(l.c);cx.beginPath();cx.moveTo(8,Y(l.p));cx.lineTo(W-62,Y(l.p));cx.stroke();cx.fillText(l.n,12,Y(l.p)-3)});
+  cx.setLineDash([]);cx.fillStyle=css("--mut");cx.fillText(`${itv} · gold EMA50 · blue EMA200`,10,H-2);
 }
 
-// ======================= MANUAL CLOSE =======================
-async function manualClose(sym, side, entry) {
-  if (!confirm(`Are you sure you want to manually close ${sym} (${side})?`)) return;
-  
-  const btn = event.target;
-  btn.disabled = true;
-  btn.textContent = "Closing...";
-  
-  try {
-    const res = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${sym}`);
-    const data = await res.json();
-    const currentPrice = parseFloat(data.price);
-    const pnl = side === "BUY" ? ((currentPrice - entry) / entry * 100) : ((entry - currentPrice) / entry * 100);
-    
-    const token = GITHUB_TOKEN;
-    const payload = {
-      event_type: "manual_trade_action",
-      client_payload: {
-        action: "close",
-        sym: sym,
-        current_price: currentPrice,
-        timestamp: Math.floor(Date.now() / 1000)
-      }
-    };
-
-    const apiRes = await fetch(`https://api.github.com/repos/${REPO}/dispatches`, {
-      method: "POST",
-      headers: {
-        "Accept": "application/vnd.github.v3+json",
-        "Authorization": `token ${token}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(payload)
-    });
-
-    if (apiRes.status === 204) {
-      showToast(`${sym} will be closed in ~1 minute. PnL: ${pnl.toFixed(2)}%`, 'success');
-      setTimeout(() => location.reload(), 3000);
-    } else {
-      showToast('Failed to send command. Check GITHUB_TOKEN.', 'error');
-      btn.disabled = false;
-      btn.textContent = "Close";
-    }
-  } catch (e) {
-    showToast('Error: ' + e.message, 'error');
-    btn.disabled = false;
-    btn.textContent = "Close";
-  }
-}
-
-// ======================= ADD MANUAL SIGNAL =======================
-function openAddModal() {
-  $("#addModal").classList.add("show");
-}
-
-function closeAddModal() {
-  $("#addModal").classList.remove("show");
-  ["addSym", "addEntry", "addSL", "addTP"].forEach(id => $("#" + id).value = "");
-}
-
-async function submitAddSignal() {
-  const sym = $("#addSym").value.trim().toUpperCase();
-  const side = $("#addSide").value;
-  const entry = parseFloat($("#addEntry").value);
-  const sl = parseFloat($("#addSL").value);
-  const tp = parseFloat($("#addTP").value);
-  
-  if (!sym || !sym.endsWith("USDT")) {
-    showToast('Please enter a valid symbol (e.g., BTCUSDT)', 'error');
-    return;
-  }
-  if (!entry || !sl || !tp) {
-    showToast('Please fill in all price fields', 'error');
-    return;
-  }
-  
-  const token = GITHUB_TOKEN;
-  const payload = {
-    event_type: "manual_trade_action",
-    client_payload: {
-      action: "add",
-      sym: sym,
-      side: side,
-      entry: entry,
-      sl: sl,
-      tp: tp,
-      timestamp: Math.floor(Date.now() / 1000)
-    }
-  };
-
-  try {
-    const apiRes = await fetch(`https://api.github.com/repos/${REPO}/dispatches`, {
-      method: "POST",
-      headers: {
-        "Accept": "application/vnd.github.v3+json",
-        "Authorization": `token ${token}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(payload)
-    });
-
-    if (apiRes.status === 204) {
-      showToast(`${sym} ${side} added successfully!`, 'success');
-      closeAddModal();
-      setTimeout(() => location.reload(), 3000);
-    } else {
-      showToast('Failed to add signal. Check GITHUB_TOKEN.', 'error');
-    }
-  } catch (e) {
-    showToast('Error: ' + e.message, 'error');
-  }
-}
-
-document.addEventListener("click", ev => {
-  const b = ev.target.closest("button");
-  if (!b) return;
-  if (b.dataset.t) { tab = b.dataset.t; render(); }
-  else if (b.dataset.s) { sheet(b.dataset.s); }
-  else if (b.dataset.f) { tf = b.dataset.f; sheet(cur); }
-  else if (b.dataset.x) { $("#sh").hidden = true; cur = null; document.body.style.overflow = ""; }
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.t){tab=b.dataset.t;render()}
+  else if(b.dataset.s){sheet(b.dataset.s)}
+  else if(b.dataset.f){tf=b.dataset.f;sheet(cur)}
+  else if(b.dataset.x){$("#sh").hidden=true;cur=null;document.body.style.overflow=""}
 });
-
-document.addEventListener("click", ev => {
-  if (ev.target.id === "addModal") closeAddModal();
-});
-
 load();
-setInterval(() => { if (!cur) load(); }, 60000);
+fetchLiveMarket();
+setInterval(()=>{if(!cur)load()},60000);
+setInterval(()=>{if(tab==="live")fetchLiveMarket()},30000);
 </script>
 </body>
 </html>
