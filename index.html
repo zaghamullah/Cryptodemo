@@ -168,15 +168,15 @@ function calculateLiveSignal(coin){
 // ======================= 🌐 GITHUB API (Add/Close) =======================
 async function callGitHubAPI(action, payload){
   if(GITHUB_TOKEN==="YOUR_GITHUB_PAT_TOKEN"){
-    alert("⚠️ Token set nahi hai!\n\nindex.html mein GITHUB_TOKEN ki jagah apna GitHub PAT paste karein.\nGenerate: https://github.com/settings/tokens");
+    alert("⚠️ Token set nahi hai!\n\nindex.html mein GITHUB_TOKEN ki jagah apna GitHub PAT paste karein.");
     return false;
   }
   try{
     const r=await fetch(`https://api.github.com/repos/${REPO}/dispatches`,{
       method:"POST",
       headers:{
-        "Accept":"application/vnd.github+json",
-        "Authorization":"Bearer "+GITHUB_TOKEN,
+        "Accept":"application/vnd.github.v3+json",
+        "Authorization":"token "+GITHUB_TOKEN,
         "Content-Type":"application/json"
       },
       body:JSON.stringify({
@@ -184,19 +184,29 @@ async function callGitHubAPI(action, payload){
         client_payload:{action, ...payload, timestamp:Math.floor(Date.now()/1000)}
       })
     });
+    
     if(r.status===204){
       alert(`✅ ${action==="close"?"Close":"Add"} command bhej di!\n1-2 minute mein update ho jayega.`);
       return true;
-    }else{
-      alert("❌ Failed (status "+r.status+"). Token ya repo check karein.");
-      return false;
     }
+    
+    // ❌ Detailed error — ab pata chalega kya masla hai
+    let detail="";
+    try{detail=await r.text();}catch(e){}
+    let msg="";
+    if(r.status===401) msg="401 = Token GALAT ya EXPIRE ho gaya. Naya token banayein.";
+    else if(r.status===403) msg="403 = Token mein PERMISSION nahi. Naya token banayein (Contents: Read and write).";
+    else if(r.status===404) msg="404 = REPO naam galat hai. Check karein: "+REPO;
+    else if(r.status===422) msg="422 = Payload galat hai.";
+    else msg="Status "+r.status;
+    
+    alert("❌ FAILED\n\n"+msg+"\n\nRepo: "+REPO+"\nToken: "+GITHUB_TOKEN.slice(0,8)+"...");
+    return false;
   }catch(err){
-    alert("Error: "+err.message);
+    alert("❌ Network Error: "+err.message+"\n\nInternet ya CORS issue ho sakta hai.");
     return false;
   }
 }
-
 // ✅ CLOSE existing signal
 async function manualClose(sym, side, entry){
   if(!confirm(`Close ${sym} (${side})?\nEntry: ${entry}`)) return;
