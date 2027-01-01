@@ -175,8 +175,8 @@ async function callGitHubAPI(action, payload){
     const r=await fetch(`https://api.github.com/repos/${REPO}/dispatches`,{
       method:"POST",
       headers:{
-        "Accept":"application/vnd.github.v3+json",
-        "Authorization":"token "+GITHUB_TOKEN,
+        "Accept":"application/vnd.github+json",
+        "Authorization":"Bearer "+GITHUB_TOKEN,
         "Content-Type":"application/json"
       },
       body:JSON.stringify({
