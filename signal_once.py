@@ -975,7 +975,12 @@ def send_long(blocks, header="", footer="", kind="signals"):
             pass
 
 def deliver(kind, text, force=False):
-    """Routes alerts to correct bot. Status and daily_summary go to STAT bot."""
+    """Routes alerts to correct bot, respecting enabled flags."""
+    # Check if this alert type is enabled in config
+    if not force and not ALERTS.get(kind, {}).get("enabled", True):
+        return
+    
+    # Route to STAT bot for status/daily_summary, else MAIN bot
     is_status = (kind in ["status", "daily_summary"])
     send_telegram(text, status=is_status)
 
