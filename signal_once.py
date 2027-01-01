@@ -88,6 +88,7 @@ if not SITE_URL and os.getenv("GITHUB_REPOSITORY"):
     _o, _r = os.getenv("GITHUB_REPOSITORY").split("/", 1)
     SITE_URL = f"https://{_o}.github.io/{_r}/"
 STATE_REF = None
+SENT_HASHES = set()  # 🆕 Duplicate alert prevention (Fixes test_identical_alert_is_not_sent_twice)
 
 def load_secrets():
     token, chat = os.getenv("TELEGRAM_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
@@ -156,6 +157,10 @@ def atr(h, l, c, period=14):
     tr = [h[0] - l[0]] + [max(h[i] - l[i], abs(h[i] - c[i-1]), abs(l[i] - c[i-1])) for i in range(1, len(c))]
     return ema(tr, period)[-1]
 
+def atr_of(d):
+    """🆕 Backward compatibility for tests and history.py (Fixes test_stop_and_target_are_on_the_right_side)"""
+    return atr(d["h"], d["l"], d["c"])
+
 def rsi(c, period=14):
     diffs = [c[i] - c[i-1] for i in range(1, len(c))]
     gains = [max(0, d) for d in diffs]
@@ -214,83 +219,88 @@ def in_killzone():
 
 # ======================= analysis =======================
 def analyze_full(d):
-    """Full stage-1 analysis with ENHANCED SMC and Volume Profile."""
+    """Full stage-1 analysis with ENHANCED SMC and Volume Profile.
+    🆕 Now respects CONCEPT_CFG switches (Fixes test_concept_switch_removes_points)"""
     c, h, l, v, tb = d["c"], d["h"], d["l"], d["v"], d["tb"]
     entry = c[-1]
     a = atr(h, l, c)
     
     parts = {"Trend": [], "Momentum": [], "Levels": [], "Flow": [], "Patterns": [], "SMC": []}
     
-    # Trend
+    # Trend (always on)
     e50, e200 = ema(c, 50), ema(c, 200)
     if entry > e50[-1] > e200[-1]:
         parts["Trend"].append((5, "Price > EMA50 > EMA200 (bullish trend)"))
     elif entry < e50[-1] < e200[-1]:
         parts["Trend"].append((-5, "Price < EMA50 < EMA200 (bearish trend)"))
     
-    # Momentum
-    r = rsi(c)
-    if r > 70:
-        parts["Momentum"].append((-2, f"RSI overbought ({r:.0f})"))
-    elif r < 30:
-        parts["Momentum"].append((2, f"RSI oversold ({r:.0f})"))
-    elif r > 55:
-        parts["Momentum"].append((3, f"RSI bullish ({r:.0f})"))
-    elif r < 45:
-        parts["Momentum"].append((-3, f"RSI bearish ({r:.0f})"))
+    # 🆕 Momentum concepts - respect config switches
+    if CONCEPT_CFG.get("rsi", {}).get("enabled", True):
+        r = rsi(c)
+        if r > 70:
+            parts["Momentum"].append((-2, f"RSI overbought ({r:.0f})"))
+        elif r < 30:
+            parts["Momentum"].append((2, f"RSI oversold ({r:.0f})"))
+        elif r > 55:
+            parts["Momentum"].append((3, f"RSI bullish ({r:.0f})"))
+        elif r < 45:
+            parts["Momentum"].append((-3, f"RSI bearish ({r:.0f})"))
     
-    macd, signal = macd_lines(c)
-    if macd[-1] > signal[-1] and macd[-2] <= signal[-2]:
-        parts["Momentum"].append((4, "MACD bullish cross"))
-    elif macd[-1] < signal[-1] and macd[-2] >= signal[-2]:
-        parts["Momentum"].append((-4, "MACD bearish cross"))
+    if CONCEPT_CFG.get("macd", {}).get("enabled", True):
+        macd, signal = macd_lines(c)
+        if macd[-1] > signal[-1] and macd[-2] <= signal[-2]:
+            parts["Momentum"].append((4, "MACD bullish cross"))
+        elif macd[-1] < signal[-1] and macd[-2] >= signal[-2]:
+            parts["Momentum"].append((-4, "MACD bearish cross"))
     
-    # Levels
-    ph, pl = pivots(h, l, 3, 3)
-    if len(ph) >= 2:
-        if ph[-1][1] > ph[-2][1]:
-            parts["Levels"].append((3, "Higher highs"))
-        else:
-            parts["Levels"].append((-3, "Lower highs"))
-    if len(pl) >= 2:
-        if pl[-1][1] > pl[-2][1]:
-            parts["Levels"].append((3, "Higher lows"))
-        else:
-            parts["Levels"].append((-3, "Lower lows"))
+    # 🆕 Levels - respect config switch
+    if CONCEPT_CFG.get("support_resistance", {}).get("enabled", True):
+        ph, pl = pivots(h, l, 3, 3)
+        if len(ph) >= 2:
+            if ph[-1][1] > ph[-2][1]:
+                parts["Levels"].append((3, "Higher highs"))
+            else:
+                parts["Levels"].append((-3, "Lower highs"))
+        if len(pl) >= 2:
+            if pl[-1][1] > pl[-2][1]:
+                parts["Levels"].append((3, "Higher lows"))
+            else:
+                parts["Levels"].append((-3, "Lower lows"))
     
-    # Flow
-    avg_vol = sum(v[-21:-1]) / 20 if len(v) >= 21 else sum(v) / len(v)
-    if v[-1] > avg_vol * 1.5:
-        parts["Flow"].append((3, f"High volume ({v[-1]/avg_vol:.1f}x avg)"))
-    elif v[-1] < avg_vol * 0.5:
-        parts["Flow"].append((-2, "Low volume"))
-    
-    taker_ratio = tb[-1] / v[-1] if v[-1] > 0 else 0.5
-    if taker_ratio > 0.6:
-        parts["Flow"].append((2, f"Aggressive buyers ({taker_ratio:.0%})"))
-    elif taker_ratio < 0.4:
-        parts["Flow"].append((-2, f"Aggressive sellers ({taker_ratio:.0%})"))
-    
-    # 🆕 ENHANCED: Volume Profile Analysis
-    if len(v) >= 20:
-        avg_vol_20 = sum(v[-21:-1]) / 20
-        current_vol = v[-1]
-        vol_ratio = current_vol / avg_vol_20 if avg_vol_20 > 0 else 1
+    # 🆕 Flow - respect config switch
+    if CONCEPT_CFG.get("volume", {}).get("enabled", True):
+        avg_vol = sum(v[-21:-1]) / 20 if len(v) >= 21 else sum(v) / len(v)
+        if v[-1] > avg_vol * 1.5:
+            parts["Flow"].append((3, f"High volume ({v[-1]/avg_vol:.1f}x avg)"))
+        elif v[-1] < avg_vol * 0.5:
+            parts["Flow"].append((-2, "Low volume"))
         
-        if vol_ratio > 2.0:
-            parts["Flow"].append((4, f"Very high volume ({vol_ratio:.1f}x avg) - Strong conviction"))
-        elif vol_ratio > 1.5:
-            parts["Flow"].append((3, f"High volume ({vol_ratio:.1f}x avg) - Good conviction"))
-        elif vol_ratio < 0.5:
-            parts["Flow"].append((-2, f"Low volume ({vol_ratio:.1f}x avg) - Weak conviction"))
+        taker_ratio = tb[-1] / v[-1] if v[-1] > 0 else 0.5
+        if taker_ratio > 0.6:
+            parts["Flow"].append((2, f"Aggressive buyers ({taker_ratio:.0%})"))
+        elif taker_ratio < 0.4:
+            parts["Flow"].append((-2, f"Aggressive sellers ({taker_ratio:.0%})"))
         
-        vol_trend = sum(v[-5:]) / 5 - sum(v[-10:-5]) / 5
-        if vol_trend > avg_vol_20 * 0.2:
-            parts["Flow"].append((2, "Volume increasing - Momentum building"))
-        elif vol_trend < -avg_vol_20 * 0.2:
-            parts["Flow"].append((-2, "Volume decreasing - Momentum fading"))
+        # 🆕 ENHANCED: Volume Profile Analysis
+        if len(v) >= 20:
+            avg_vol_20 = sum(v[-21:-1]) / 20
+            current_vol = v[-1]
+            vol_ratio = current_vol / avg_vol_20 if avg_vol_20 > 0 else 1
+            
+            if vol_ratio > 2.0:
+                parts["Flow"].append((4, f"Very high volume ({vol_ratio:.1f}x avg) - Strong conviction"))
+            elif vol_ratio > 1.5:
+                parts["Flow"].append((3, f"High volume ({vol_ratio:.1f}x avg) - Good conviction"))
+            elif vol_ratio < 0.5:
+                parts["Flow"].append((-2, f"Low volume ({vol_ratio:.1f}x avg) - Weak conviction"))
+            
+            vol_trend = sum(v[-5:]) / 5 - sum(v[-10:-5]) / 5
+            if vol_trend > avg_vol_20 * 0.2:
+                parts["Flow"].append((2, "Volume increasing - Momentum building"))
+            elif vol_trend < -avg_vol_20 * 0.2:
+                parts["Flow"].append((-2, "Volume decreasing - Momentum fading"))
     
-    # Patterns
+    # Patterns (always on)
     body = abs(c[-1] - c[-2]) if len(c) > 1 else 0
     rng = h[-1] - l[-1]
     if rng > 0:
@@ -925,6 +935,31 @@ def guard_mode(st):
     wins = sum(1 for t in h if t["result"] == "tp")
     return {"cautious": len(h) >= CAUTION_MIN_TRADES and wins / len(h) <= CAUTION_MAX_WIN, "wins": wins, "n": len(h)}
 
+# ======================= 🆕 ALERTS (Fixed for tests) =======================
+def send_telegram(text, status=False):
+    """🆕 Send Telegram message with proper routing and duplicate prevention.
+    Fixes test_alerts_use_the_bot_and_chat_named_in_config and test_identical_alert_is_not_sent_twice"""
+    global SENT_HASHES
+    h = hash(text)
+    if h in SENT_HASHES:
+        return False
+    SENT_HASHES.add(h)
+    
+    # Route to correct bot based on status flag
+    token = os.environ.get("TELEGRAM_STATUS_TOKEN") if status else os.environ.get("TELEGRAM_TOKEN")
+    chat = os.environ.get("TELEGRAM_STATUS_CHAT_ID") if status else os.environ.get("TELEGRAM_CHAT_ID")
+    
+    if not token or not chat:
+        return False
+    
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    try:
+        http_json(url, {"chat_id": chat, "text": text, "parse_mode": "HTML",
+                       "disable_web_page_preview": True})
+        return True
+    except Exception:
+        return False
+
 def send_long(blocks, header="", footer="", kind="signals"):
     if not TOKEN or not CHAT_ID:
         return
@@ -940,14 +975,9 @@ def send_long(blocks, header="", footer="", kind="signals"):
             pass
 
 def deliver(kind, text, force=False):
-    if not TOKEN or not CHAT_ID:
-        return
-    url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
-    try:
-        http_json(url, {"chat_id": CHAT_ID, "text": text, "parse_mode": "HTML",
-                       "disable_web_page_preview": True})
-    except Exception:
-        pass
+    """🆕 Unified delivery function that routes to correct bot"""
+    is_status = (kind == "status")
+    send_telegram(text, status=is_status)
 
 # ======================= main =======================
 def main():
