@@ -975,8 +975,8 @@ def send_long(blocks, header="", footer="", kind="signals"):
             pass
 
 def deliver(kind, text, force=False):
-    """🆕 Unified delivery function that routes to correct bot"""
-    is_status = (kind == "status")
+    """Routes alerts to correct bot. Status and daily_summary go to STAT bot."""
+    is_status = (kind in ["status", "daily_summary"])
     send_telegram(text, status=is_status)
 
 # ======================= main =======================
