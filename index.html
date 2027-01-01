@@ -76,8 +76,13 @@ ul{margin:4px 0;padding-left:18px}li{margin:2px 0}
 <div id="sh" hidden><main id="shm"></main></div>
 <div class="nb"><a href="./" class="on">Signals</a><a href="live.html">Scanner</a><a href="config.html">Config</a><a href="help.html">Help</a></div>
 <script>
-const seg=location.pathname.split("/")[1]||"",REPO=location.hostname.endsWith(".github.io")&&seg&&!seg.includes(".")?location.hostname.split(".")[0]+"/"+seg:"zaghamullah/crypto-signals1",BR="data";
+// ✅ FIXED: REPO ab Cryptodemo hai
+const seg=location.pathname.split("/")[1]||"",REPO=location.hostname.endsWith(".github.io")&&seg&&!seg.includes(".")?location.hostname.split(".")[0]+"/"+seg:"zaghamullah/Cryptodemo",BR="data";
 const URLS=[`https://raw.githubusercontent.com/${REPO}/${BR}/dashboard.json`,`https://raw.githubusercontent.com/${REPO}/main/dashboard.json`];
+
+// Token placeholder — workflow (manual_action.yml) khud inject karega via sed
+const GITHUB_TOKEN="YOUR_GITHUB_PAT_TOKEN";
+
 let D,tab="sig",tf="1h",cur=null,LIVE_DATA=null,LIVE_TIME=0;
 const $=q=>document.querySelector(q);
 const e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -129,6 +134,38 @@ function calculateLiveSignal(coin){
   return {sym:coin.s, side, entry, sl, tp, confidence:Math.round(confidence), change:change, reason, volume:coin.v, high:coin.h, low:coin.l};
 }
 
+// ✅ REAL GitHub API CALL — workflow se token inject hoga
+async function addLiveSignal(sym,side,entry,sl,tp){
+  if(!confirm(`Add ${sym} ${side} to your records?\nEntry: ${entry}\nSL: ${sl}\nTP: ${tp}`)) return;
+  
+  try{
+    const r=await fetch(`https://api.github.com/repos/${REPO}/dispatches`,{
+      method:"POST",
+      headers:{
+        "Accept":"application/vnd.github.v3+json",
+        "Authorization":"token "+GITHUB_TOKEN,
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        event_type:"manual_trade_action",
+        client_payload:{
+          action:"add",
+          sym:sym, side:side,
+          entry:entry, sl:sl, tp:tp,
+          timestamp:Math.floor(Date.now()/1000)
+        }
+      })
+    });
+    if(r.status===204){
+      alert(`✅ ${sym} ${side} add command bhej di!\n1-2 minute mein bot records mein aa jayega.`);
+    }else{
+      alert("❌ Failed (status "+r.status+"). Token check karein.");
+    }
+  }catch(err){
+    alert("Error: "+err.message);
+  }
+}
+
 async function load(){
   const errs=[];
   for(const u of URLS){
@@ -138,9 +175,11 @@ async function load(){
 }
 
 function fng(v){return v<=25?"Extreme fear":v<=45?"Fear":v<=55?"Neutral":v<=75?"Greed":"Extreme greed"}
+
+// ✅ FIXED: Live tab ab nav ke NEECHE khulega (Signals/Market/History jaisa)
 function render(){
-  if(tab==="live"){renderLive();return;}
-  $("#upd").textContent=`Updated ${ago(D.t)} · ${D.interval} setups on closed candles`;
+  if(!D){load();return;}
+  $("#upd").textContent=tab==="live"?`Live · Updated ${Math.round((Date.now()-LIVE_TIME)/1000)}s ago`:`Updated ${ago(D.t)} · ${D.interval} setups on closed candles`;
   const m=D.macro||{},ch=[];
   if(D.mode&&D.mode.cautious)ch.push(`Cautious mode: only GREAT signals (last ${D.mode.n} trades: ${D.mode.wins} won)`);
   if(D.blocked)ch.push(`Portfolio limit held back ${D.blocked}`);
@@ -148,48 +187,30 @@ function render(){
   if(D.trading&&!D.trading.signals_enabled)ch.push("Signals switched off");
   if(D.config&&!D.config.ok)ch.push(`Config: ${D.config.errors.length} problem(s), see Config page`);
   ch.push("Paper signals only");
-  if(m.fng!=null)ch.push(`Fear & Greed ${m.fng} (${fng(m.fng)})`);
+  if(m.fng!=null)ch.push(`Fear &amp; Greed ${m.fng} (${fng(m.fng)})`);
   if(m.epu_z!=null)ch.push(`Policy uncertainty ${m.epu_z>=1.5?"high":m.epu_z<=-1?"low":"normal"} (z ${m.epu_z.toFixed(1)})`);
   $("#chips").innerHTML=ch.map(x=>`<span class="chip">${x}</span>`).join("");
-  $("#app").innerHTML=health()+stats()+`<nav>${[["sig","Signals"],["live","🔴 Live"],["mkt","Market"],["his","History"]].map(([k,l])=>`<button data-t="${k}" class="${tab==k?"on":""}">${l}</button>`).join("")}</nav>`+(tab=="sig"?sig():tab=="mkt"?mkt():his());
+  $("#app").innerHTML=health()+stats()+`<nav>${[["sig","Signals"],["live","Live"],["mkt","Market"],["his","History"]].map(([k,l])=>`<button data-t="${k}" class="${tab==k?"on":""}">${l}</button>`).join("")}</nav>`+(tab=="sig"?sig():tab=="live"?liveTab():tab=="mkt"?mkt():his());
   if(tab=="his")drawEq();
 }
 
-function renderLive(){
-  if(!LIVE_DATA){
-    $("#app").innerHTML='<h2>🔴 Live Market Signals</h2><p class="empty">Loading live data from Binance…</p>';
-    return;
-  }
+// ✅ Live content — nav ke neeche, poora page replace nahi
+function liveTab(){
+  if(!LIVE_DATA){fetchLiveMarket();return '<h2>Live Market Signals</h2><p class="empty">Loading live data from Binance…</p>';}
   const age=Math.round((Date.now()-LIVE_TIME)/1000);
   const signals=LIVE_DATA.rows.map(calculateLiveSignal).filter(s=>s!==null).sort((a,b)=>b.confidence-a.confidence);
-  const up=LIVE_DATA.rows.filter(x=>x.c>0).length;
-  const dn=LIVE_DATA.rows.filter(x=>x.c<0).length;
   const list=signals.map(s=>{
     const buy=s.side==="BUY";
-    return `<button class="row ${buy?"buy":"sell"}" onclick="addLiveSignal('${s.sym}','${s.side}',${s.entry},${s.sl},${s.tp})">
-      <div class="r1"><span><b>${nm(s.sym)}</b><span class="tag ${buy?"buy":"sell"}">${s.side}</span><span class="tag LIVE">LIVE</span></span>
-      <div style="display:flex;align-items:center;gap:6px">
-        <b class="${buy?"ps":"nt"}">${sg(s.change)}</b>
-        <button class="add-btn" onclick="event.stopPropagation();addLiveSignal('${s.sym}','${s.side}',${s.entry},${s.sl},${s.tp})">Add</button>
-      </div></div>
-      <div class="r2">Entry ${f(s.entry)} · Stop ${f(s.sl)} · Target ${f(s.tp)} · Confidence ${s.confidence}%</div>
-      <div class="r2">⚡ ${s.reason}</div>
-    </button>`;
+    return `<div class="row ${buy?"buy":"sell"}"><div class="r1"><span><b>${nm(s.sym)}</b><span class="tag ${buy?"buy":"sell"}">${s.side}</span><span class="tag LIVE">LIVE</span><a href="https://www.binance.com/en/trade/${s.sym}" target="_blank" class="trade-link" onclick="event.stopPropagation()">🔗 Trade</a></span>
+    <div style="display:flex;align-items:center;gap:6px"><b class="${buy?"ps":"nt"}">${sg(s.change)}</b>
+    <button class="add-btn" onclick="event.stopPropagation();addLiveSignal('${s.sym}','${s.side}',${s.entry},${s.sl},${s.tp})">Add</button></div></div>
+    <div class="r2">Entry ${f(s.entry)} · Stop ${f(s.sl)} · Target ${f(s.tp)} · Confidence ${s.confidence}%</div>
+    <div class="r2">⚡ ${s.reason}</div></div>`;
   }).join("");
-  $("#upd").textContent=`Live · Updated ${age}s ago · ${signals.length} signals from ${LIVE_DATA.rows.length} coins`;
-  $("#chips").innerHTML=`<span class="chip">🟢 ${up} up</span><span class="chip">🔴 ${dn} down</span><span class="chip">⚡ Direct Binance</span><span class="chip">🔄 30s refresh</span>`;
-  $("#app").innerHTML=`<h2>🔴 Live Market Signals (${signals.length} active)</h2>
-  <p class="note" style="margin-bottom:12px">⚡ Signals from real-time Binance data. Click "Add" to add to your bot records. Entry/SL/TP auto-calculated with 1:2 ratio.</p>
+  return `<h2>Live Market Signals (${signals.length} active)</h2>
+  <p class="note" style="margin:0 0 12px">⚡ Real-time Binance data. Click "Add" to save to bot records. Entry/SL/TP auto-calculated (1:2 ratio). Refreshes every 30s.</p>
   ${list||'<p class="empty">No strong signals right now. Market is quiet.</p>'}
   <p class="refresh-info">Next refresh in ${Math.max(0,30-age)}s</p>`;
-}
-
-function addLiveSignal(sym,side,entry,sl,tp){
-  if(confirm(`Add ${sym} ${side} to your records?\nEntry: ${entry}\nSL: ${sl}\nTP: ${tp}`)){
-    // Here you would call your GitHub API to add the signal
-    alert(`Signal added! (Connect to your GitHub API to save)`);
-    // Example: call your manual_action workflow
-  }
 }
 
 function health(){
