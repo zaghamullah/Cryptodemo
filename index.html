@@ -1081,9 +1081,8 @@ const seg = location.pathname.split("/")[1] || "";
 const REPO = location.hostname.endsWith(".github.io") && seg && !seg.includes(".")
   ? location.hostname.split(".")[0] + "/" + seg
   : "zaghamullah/Cryptodemo";
-const BR = "main";
-const URLS = [`https://raw.githubusercontent.com/${REPO}/${BR}/dashboard.json`];
-
+const BR = "data";
+const URLS = [`https://raw.githubusercontent.com/${REPO}/data/dashboard.json`, `https://raw.githubusercontent.com/${REPO}/main/dashboard.json`];
 // IMPORTANT: Replace with your GitHub PAT
 const GITHUB_TOKEN = "YOUR_GITHUB_PAT_TOKEN";
 
