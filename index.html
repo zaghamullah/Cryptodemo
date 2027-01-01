@@ -59,11 +59,21 @@ canvas{width:100%;height:250px;background:var(--pn);border:1px solid var(--ln);b
 ul{margin:4px 0;padding-left:18px}li{margin:2px 0}
 .note{color:var(--mut);font-size:12px;margin-top:14px}
 .nb{position:fixed;bottom:0;left:0;right:0;z-index:4;display:flex;background:var(--pn);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}.nb a{flex:1;text-align:center;padding:12px 0;color:var(--mut);text-decoration:none;font-weight:600;font-size:13.5px}.nb a.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--ink)}
-.add-btn{background:var(--pos);color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;font-weight:600;margin-left:6px}
-.add-btn:hover{opacity:0.85}
+.btn{background:var(--pos);color:#fff;border:none;border-radius:4px;padding:4px 10px;font-size:11px;cursor:pointer;font-weight:600;margin-left:6px}
+.btn:hover{opacity:0.85}
+.btn-close{background:var(--neg)}
 .trade-link{color:var(--pos);text-decoration:none;font-size:11px;margin-left:6px;font-weight:600}
 .trade-link:hover{text-decoration:underline}
 .refresh-info{font-size:11px;color:var(--mut);text-align:center;margin-top:8px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:10;align-items:center;justify-content:center}
+.modal.show{display:flex}
+.modal-content{background:var(--pn);border-radius:12px;padding:20px;max-width:400px;width:90%;border:1px solid var(--ln)}
+.modal-content h3{margin:0 0 15px 0}
+.modal-content input,.modal-content select{width:100%;padding:8px;margin:5px 0;border:1px solid var(--ln);border-radius:4px;background:var(--bg);color:var(--ink)}
+.modal-actions{display:flex;gap:10px;margin-top:15px}
+.modal-actions button{flex:1;padding:8px;border:none;border-radius:4px;cursor:pointer;font-weight:bold}
+.btn-cancel{background:var(--ln);color:var(--ink)}
+.btn-submit{background:var(--pos);color:#fff}
 </style>
 </head>
 <body>
@@ -74,14 +84,35 @@ ul{margin:4px 0;padding-left:18px}li{margin:2px 0}
 </header>
 <main id="app"></main>
 <div id="sh" hidden><main id="shm"></main></div>
+
+<!-- 🆕 Add Manual Signal Modal -->
+<div class="modal" id="addModal">
+  <div class="modal-content">
+    <h3>Add Manual Signal</h3>
+    <input type="text" id="addSym" placeholder="Symbol (e.g., BTCUSDT)">
+    <select id="addSide">
+      <option value="BUY">BUY (Long)</option>
+      <option value="SELL">SELL (Short)</option>
+    </select>
+    <input type="number" id="addEntry" placeholder="Entry Price" step="0.00000001">
+    <input type="number" id="addSL" placeholder="Stop Loss" step="0.00000001">
+    <input type="number" id="addTP" placeholder="Take Profit" step="0.00000001">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAddModal()">Cancel</button>
+      <button class="btn-submit" onclick="submitAddSignal()">Add Signal</button>
+    </div>
+  </div>
+</div>
+
 <div class="nb"><a href="./" class="on">Signals</a><a href="live.html">Scanner</a><a href="config.html">Config</a><a href="help.html">Help</a></div>
 <script>
-// ✅ FIXED: REPO ab Cryptodemo hai
+// ======================= CONFIGURATION =======================
 const seg=location.pathname.split("/")[1]||"",REPO=location.hostname.endsWith(".github.io")&&seg&&!seg.includes(".")?location.hostname.split(".")[0]+"/"+seg:"zaghamullah/Cryptodemo",BR="data";
 const URLS=[`https://raw.githubusercontent.com/${REPO}/${BR}/dashboard.json`,`https://raw.githubusercontent.com/${REPO}/main/dashboard.json`];
 
-// Token placeholder — workflow (manual_action.yml) khud inject karega via sed
-const GITHUB_TOKEN="YOUR_GITHUB_PAT_TOKEN";
+// ⚠️ IMPORTANT: Apna GitHub PAT yahan paste karein (taake Add/Close buttons kaam karein)
+// Token generate karein: https://github.com/settings/tokens (repo scope, fine-grained)
+const GITHUB_TOKEN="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";
 
 let D,tab="sig",tf="1h",cur=null,LIVE_DATA=null,LIVE_TIME=0;
 const $=q=>document.querySelector(q);
@@ -134,10 +165,12 @@ function calculateLiveSignal(coin){
   return {sym:coin.s, side, entry, sl, tp, confidence:Math.round(confidence), change:change, reason, volume:coin.v, high:coin.h, low:coin.l};
 }
 
-// ✅ REAL GitHub API CALL — workflow se token inject hoga
-async function addLiveSignal(sym,side,entry,sl,tp){
-  if(!confirm(`Add ${sym} ${side} to your records?\nEntry: ${entry}\nSL: ${sl}\nTP: ${tp}`)) return;
-  
+// ======================= 🌐 GITHUB API (Add/Close) =======================
+async function callGitHubAPI(action, payload){
+  if(GITHUB_TOKEN==="YOUR_GITHUB_PAT_TOKEN"){
+    alert("⚠️ Token set nahi hai!\n\nindex.html mein GITHUB_TOKEN ki jagah apna GitHub PAT paste karein.\nGenerate: https://github.com/settings/tokens");
+    return false;
+  }
   try{
     const r=await fetch(`https://api.github.com/repos/${REPO}/dispatches`,{
       method:"POST",
@@ -148,38 +181,72 @@ async function addLiveSignal(sym,side,entry,sl,tp){
       },
       body:JSON.stringify({
         event_type:"manual_trade_action",
-        client_payload:{
-          action:"add",
-          sym:sym, side:side,
-          entry:entry, sl:sl, tp:tp,
-          timestamp:Math.floor(Date.now()/1000)
-        }
+        client_payload:{action, ...payload, timestamp:Math.floor(Date.now()/1000)}
       })
     });
     if(r.status===204){
-      alert(`✅ ${sym} ${side} add command bhej di!\n1-2 minute mein bot records mein aa jayega.`);
+      alert(`✅ ${action==="close"?"Close":"Add"} command bhej di!\n1-2 minute mein update ho jayega.`);
+      return true;
     }else{
-      alert("❌ Failed (status "+r.status+"). Token check karein.");
+      alert("❌ Failed (status "+r.status+"). Token ya repo check karein.");
+      return false;
     }
   }catch(err){
     alert("Error: "+err.message);
+    return false;
   }
 }
 
+// ✅ CLOSE existing signal
+async function manualClose(sym, side, entry){
+  if(!confirm(`Close ${sym} (${side})?\nEntry: ${entry}`)) return;
+  // Current price fetch karein
+  try{
+    const r=await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${sym}`);
+    const data=await r.json();
+    const currentPrice=parseFloat(data.price);
+    await callGitHubAPI("close",{sym, current_price:currentPrice});
+  }catch(e){
+    alert("Price fetch error: "+e.message);
+  }
+}
+
+// ✅ ADD manual signal (from modal)
+async function submitAddSignal(){
+  const sym=$("#addSym").value.trim().toUpperCase();
+  const side=$("#addSide").value;
+  const entry=parseFloat($("#addEntry").value);
+  const sl=parseFloat($("#addSL").value);
+  const tp=parseFloat($("#addTP").value);
+  if(!sym||!sym.endsWith("USDT")){alert("Valid symbol chahiye (e.g., BTCUSDT)");return;}
+  if(!entry||!sl||!tp){alert("Sab prices fill karein");return;}
+  const ok=await callGitHubAPI("add",{sym, side, entry, sl, tp});
+  if(ok){closeAddModal();}
+}
+
+function openAddModal(){$("#addModal").classList.add("show");}
+function closeAddModal(){$("#addModal").classList.remove("show");["addSym","addEntry","addSL","addTP"].forEach(id=>$("#"+id).value="");}
+
+// ✅ ADD from Live tab
+async function addLiveSignal(sym,side,entry,sl,tp){
+  if(!confirm(`Add ${sym} ${side}?\nEntry: ${entry}\nSL: ${sl}\nTP: ${tp}`)) return;
+  await callGitHubAPI("add",{sym, side, entry, sl, tp});
+}
+
+// ======================= DATA LOADING =======================
 async function load(){
   const errs=[];
   for(const u of URLS){
     try{const r=await fetch(u+"?t="+Date.now());if(r.ok){D=await r.json();render();return}errs.push(u+" → HTTP "+r.status)}catch(x){errs.push(u+" → "+x)}
   }
-  $("#app").innerHTML='<p class="empty">No data yet. The bot has not published dashboard.json, or it could not be read.<br><br>Tried:<br>'+errs.map(x=>"• "+e(x)).join("<br>")+'<br><br>HTTP 404 means the file is not on that branch yet: check the latest Actions run for a red step.</p>';
+  $("#app").innerHTML='<p class="empty">No data yet. The bot has not published dashboard.json, or it could not be read.<br><br>Tried:<br>'+errs.map(x=>"• "+e(x)).join("<br>")+'</p>';
 }
 
 function fng(v){return v<=25?"Extreme fear":v<=45?"Fear":v<=55?"Neutral":v<=75?"Greed":"Extreme greed"}
-
-// ✅ FIXED: Live tab ab nav ke NEECHE khulega (Signals/Market/History jaisa)
 function render(){
+  if(tab==="live"){renderLive();return;}
   if(!D){load();return;}
-  $("#upd").textContent=tab==="live"?`Live · Updated ${Math.round((Date.now()-LIVE_TIME)/1000)}s ago`:`Updated ${ago(D.t)} · ${D.interval} setups on closed candles`;
+  $("#upd").textContent=`Updated ${ago(D.t)} · ${D.interval} setups on closed candles`;
   const m=D.macro||{},ch=[];
   if(D.mode&&D.mode.cautious)ch.push(`Cautious mode: only GREAT signals (last ${D.mode.n} trades: ${D.mode.wins} won)`);
   if(D.blocked)ch.push(`Portfolio limit held back ${D.blocked}`);
@@ -190,24 +257,27 @@ function render(){
   if(m.fng!=null)ch.push(`Fear &amp; Greed ${m.fng} (${fng(m.fng)})`);
   if(m.epu_z!=null)ch.push(`Policy uncertainty ${m.epu_z>=1.5?"high":m.epu_z<=-1?"low":"normal"} (z ${m.epu_z.toFixed(1)})`);
   $("#chips").innerHTML=ch.map(x=>`<span class="chip">${x}</span>`).join("");
-  $("#app").innerHTML=health()+stats()+`<nav>${[["sig","Signals"],["live","Live"],["mkt","Market"],["his","History"]].map(([k,l])=>`<button data-t="${k}" class="${tab==k?"on":""}">${l}</button>`).join("")}</nav>`+(tab=="sig"?sig():tab=="live"?liveTab():tab=="mkt"?mkt():his());
+  $("#app").innerHTML=health()+stats()+`<nav>${[["sig","Signals"],["live","Live"],["mkt","Market"],["his","History"]].map(([k,l])=>`<button data-t="${k}" class="${tab==k?"on":""}">${l}</button>`).join("")}</nav>`+(tab=="sig"?sig():tab=="mkt"?mkt():his());
   if(tab=="his")drawEq();
 }
 
-// ✅ Live content — nav ke neeche, poora page replace nahi
-function liveTab(){
-  if(!LIVE_DATA){fetchLiveMarket();return '<h2>Live Market Signals</h2><p class="empty">Loading live data from Binance…</p>';}
+function renderLive(){
+  if(!LIVE_DATA){fetchLiveMarket();$("#app").innerHTML='<h2>Live Market Signals</h2><p class="empty">Loading live data from Binance…</p>';return;}
   const age=Math.round((Date.now()-LIVE_TIME)/1000);
   const signals=LIVE_DATA.rows.map(calculateLiveSignal).filter(s=>s!==null).sort((a,b)=>b.confidence-a.confidence);
+  const up=LIVE_DATA.rows.filter(x=>x.c>0).length;
+  const dn=LIVE_DATA.rows.filter(x=>x.c<0).length;
   const list=signals.map(s=>{
     const buy=s.side==="BUY";
     return `<div class="row ${buy?"buy":"sell"}"><div class="r1"><span><b>${nm(s.sym)}</b><span class="tag ${buy?"buy":"sell"}">${s.side}</span><span class="tag LIVE">LIVE</span><a href="https://www.binance.com/en/trade/${s.sym}" target="_blank" class="trade-link" onclick="event.stopPropagation()">🔗 Trade</a></span>
     <div style="display:flex;align-items:center;gap:6px"><b class="${buy?"ps":"nt"}">${sg(s.change)}</b>
-    <button class="add-btn" onclick="event.stopPropagation();addLiveSignal('${s.sym}','${s.side}',${s.entry},${s.sl},${s.tp})">Add</button></div></div>
+    <button class="btn" onclick="event.stopPropagation();addLiveSignal('${s.sym}','${s.side}',${s.entry},${s.sl},${s.tp})">Add</button></div></div>
     <div class="r2">Entry ${f(s.entry)} · Stop ${f(s.sl)} · Target ${f(s.tp)} · Confidence ${s.confidence}%</div>
     <div class="r2">⚡ ${s.reason}</div></div>`;
   }).join("");
-  return `<h2>Live Market Signals (${signals.length} active)</h2>
+  $("#upd").textContent=`Live · Updated ${age}s ago · ${signals.length} signals from ${LIVE_DATA.rows.length} coins`;
+  $("#chips").innerHTML=`<span class="chip">🟢 ${up} up</span><span class="chip">🔴 ${dn} down</span><span class="chip">⚡ Direct Binance</span><span class="chip">🔄 30s refresh</span>`;
+  $("#app").innerHTML=`<h2>Live Market Signals (${signals.length} active)</h2>
   <p class="note" style="margin:0 0 12px">⚡ Real-time Binance data. Click "Add" to save to bot records. Entry/SL/TP auto-calculated (1:2 ratio). Refreshes every 30s.</p>
   ${list||'<p class="empty">No strong signals right now. Market is quiet.</p>'}
   <p class="refresh-info">Next refresh in ${Math.max(0,30-age)}s</p>`;
@@ -233,20 +303,27 @@ function sig(){
   const px={};D.coins.forEach(c=>px[c.s]=c.p);
   const open=D.open.map(t=>{
     const p=px[t.sym]??t.entry,buy=t.side=="BUY",pl=buy?pc(p,t.entry):pc(t.entry,p);
-    return `<button class="row ${buy?"buy":"sell"}" data-s="${t.sym}"><div class="r1"><span><b>${nm(t.sym)}</b><span class="tag ${buy?"buy":"sell"}">${t.side}</span><span class="tag ${t.grade}">${t.grade||""}</span></span><b class="${pl<0?"nt":"ps"}">${sg(pl)}</b></div>
-    <div class="r2">Entry ${f(t.entry)} · Stop ${f(t.sl)} (${sg(pc(t.sl,t.entry))}) · Target ${f(t.tp)} (${sg(pc(t.tp,t.entry))})</div></button>`}).join("");
+    return `<div class="row ${buy?"buy":"sell"}"><div class="r1"><span><b>${nm(t.sym)}</b><span class="tag ${buy?"buy":"sell"}">${t.side}</span><span class="tag ${t.grade}">${t.grade||""}</span><a href="https://www.binance.com/en/trade/${t.sym}" target="_blank" class="trade-link" onclick="event.stopPropagation()">🔗 Trade</a></span>
+    <div style="display:flex;align-items:center;gap:6px"><b class="${pl<0?"nt":"ps"}">${sg(pl)}</b>
+    <button class="btn btn-close" onclick="event.stopPropagation();manualClose('${t.sym}','${t.side}',${t.entry})">Close</button></div></div>
+    <div class="r2">Entry ${f(t.entry)} · Stop ${f(t.sl)} (${sg(pc(t.sl,t.entry))}) · Target ${f(t.tp)} (${sg(pc(t.tp,t.entry))})</div></div>`;
+  }).join("");
   const rated=[...D.rated].sort((a,b)=>b.total-a.total).map(r=>{
     const buy=r.side=="BUY";
     return `<button class="row ${buy?"buy":"sell"} ${r.ok?"":"off"}" data-s="${r.sym}"><div class="r1"><span><b>${nm(r.sym)}</b><span class="tag ${buy?"buy":"sell"}">${r.side}</span>${r.ok?`<span class="tag ${r.grade}">${r.grade}</span>`:""}</span><b>${r.total}%</b></div>
     <div class="bar ${buy?"":"sell"}"><i style="width:${r.total}%"></i></div>
-    <div class="r2">${r.layers}/${r.avail} timeframe layers agree · ${r.ok?"signal sent":r.total<D.limits.good?"score below "+D.limits.good+"%":"too few layers agree"}</div></button>`}).join("");
-  return `<h2>Open trades (${D.open.length})</h2>${open||'<p class="empty">No open trades.</p>'}<h2>Latest analysis, strongest first</h2>${rated||'<p class="empty">No setup strong enough this round.</p>'}`;
+    <div class="r2">${r.layers}/${r.avail} timeframe layers agree · ${r.ok?"signal sent":r.total<D.limits.good?"score below "+D.limits.good+"%":"too few layers agree"}</div></button>`;
+  }).join("");
+  return `<h2>Open trades (${D.open.length})</h2>${open||'<p class="empty">No open trades.</p>'}
+  <button class="btn" onclick="openAddModal()" style="margin:10px 0;padding:8px 16px;font-size:13px">+ Add Manual Signal</button>
+  <h2>Latest analysis, strongest first</h2>${rated||'<p class="empty">No setup strong enough this round.</p>'}`;
 }
 
 function mkt(){
   return `<h2>All ${D.coins.length} scanned coins · 1h score as % of maximum (88)</h2>`+[...D.coins].sort((a,b)=>Math.abs(b.sc)-Math.abs(a.sc)).map(c=>{
     const p=Math.round(Math.abs(c.sc)/88*100),buy=c.sc>=0;
-    return `<button class="row ${buy?"buy":"sell"}" data-s="${c.s}"><div class="r1"><span><b>${nm(c.s)}</b> <span class="r2">${f(c.p)}</span><a href="https://www.binance.com/en/trade/${c.s}" target="_blank" class="trade-link" onclick="event.stopPropagation()">🔗 Trade</a></span><b class="${buy?"ps":"nt"}">${buy?"Bullish":"Bearish"} ${p}%</b></div><div class="bar ${buy?"":"sell"}"><i style="width:${p}%"></i></div></button>`}).join("");
+    return `<button class="row ${buy?"buy":"sell"}" data-s="${c.s}"><div class="r1"><span><b>${nm(c.s)}</b> <span class="r2">${f(c.p)}</span><a href="https://www.binance.com/en/trade/${c.s}" target="_blank" class="trade-link" onclick="event.stopPropagation()">🔗 Trade</a></span><b class="${buy?"ps":"nt"}">${buy?"Bullish":"Bearish"} ${p}%</b></div><div class="bar ${buy?"":"sell"}"><i style="width:${p}%"></i></div></button>`;
+  }).join("");
 }
 
 function perf(){
@@ -344,6 +421,8 @@ document.addEventListener("click",ev=>{
   else if(b.dataset.f){tf=b.dataset.f;sheet(cur)}
   else if(b.dataset.x){$("#sh").hidden=true;cur=null;document.body.style.overflow=""}
 });
+document.addEventListener("click", ev => { if (ev.target.id === "addModal") closeAddModal(); });
+
 load();
 fetchLiveMarket();
 setInterval(()=>{if(!cur)load()},60000);
