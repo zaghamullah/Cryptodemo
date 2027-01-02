@@ -4,6 +4,9 @@ on:
   repository_dispatch:
     types: [manual_trade_action]
 
+permissions:
+  contents: write
+
 jobs:
   update-state:
     runs-on: ubuntu-latest
