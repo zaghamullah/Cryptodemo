@@ -1,0 +1,26 @@
+{
+ "history": [],
+ "open": {
+  "PNUTUSDT": {
+   "entry": 0.0082,
+   "grade": "MANUAL",
+   "side": "SELL",
+   "sl": 0.008323,
+   "source": "dashboard",
+   "sym": "PNUTUSDT",
+   "time": 1798870603,
+   "tp": 0.007954
+  }
+ },
+ "signals": {
+  "PNUTUSDT": "SELL"
+ },
+ "stats": {
+  "auto_close": 0,
+  "exp": 0,
+  "manual_close": 0,
+  "pnl": 0.0,
+  "sl": 0,
+  "tp": 0
+ }
+}
