@@ -17,18 +17,13 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.UI_ACTION_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-
-      # ✅ YEH NAYA STEP - Token ko inject karein (sed command)
-      - name: Inject Secure Token into Dashboard
-        run: |
-          sed -i "s|YOUR_GITHUB_PAT_TOKEN|${{ secrets.UI_ACTION_TOKEN }}|g" index.html
 
       - name: Update State Based on Dashboard Action
         env:
@@ -42,7 +37,7 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html data/state.json || echo "No changes to commit"
-          git commit -m "🤖 Auto: Dashboard trade action $(date +%s)" || echo "No changes"
+          git add data/state.json
+          git diff --staged --quiet || git commit -m "🤖 Auto: Dashboard trade action $(date +%s)"
           git push origin main || echo "Push failed"
           echo "✅ State updated and pushed successfully"
