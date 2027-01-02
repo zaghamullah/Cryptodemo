@@ -168,13 +168,23 @@ def main():
         print("❌ No action specified")
         return
     
+    # ✅ FIX: Force path to data/state.json and create if missing
     state_file = 'data/state.json'
+    os.makedirs('data', exist_ok=True)
+    
     if not os.path.exists(state_file):
-        state_file = 'state.json'
+        print(f"⚠️ {state_file} not found. Creating new state file...")
+        initial_state = {
+            "open": {},
+            "stats": {"tp": 0, "sl": 0, "exp": 0, "pnl": 0.0, "auto_close": 0, "manual_close": 0},
+            "history": [],
+            "signals": {}
+        }
+        with open(state_file, 'w') as f:
+            json.dump(initial_state, f, indent=1, sort_keys=True)
     
     print(f"📥 Processing: {action}")
     
-    # ✅ AMENDMENT 3: Backup ko safe banaya (already try/except mein tha, preserved)
     try:
         backup_state(state_file)
     except Exception:
@@ -191,7 +201,6 @@ def main():
         print(f"💾 State saved successfully")
     else:
         print(f"❌ Failed to save state")
-
 
 if __name__ == '__main__':
     main()
