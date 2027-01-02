@@ -112,7 +112,8 @@ const URLS=[`https://raw.githubusercontent.com/${REPO}/${BR}/dashboard.json`,`ht
 
 // ⚠️ IMPORTANT: Apna GitHub PAT yahan paste karein (taake Add/Close buttons kaam karein)
 // Token generate karein: https://github.com/settings/tokens (repo scope, fine-grained)
-const GITHUB_TOKEN= "YOUR_GITHUB_PAT_TOKEN";
+const WORKER_URL="https://cryptodemo.taaloossocial.workers.dev";
+const GITHUB_TOKEN="";
 
 let D,tab="sig",tf="1h",cur=null,LIVE_DATA=null,LIVE_TIME=0;
 const $=q=>document.querySelector(q);
@@ -167,43 +168,29 @@ function calculateLiveSignal(coin){
 
 // ======================= 🌐 GITHUB API (Add/Close) =======================
 async function callGitHubAPI(action, payload){
-  if(GITHUB_TOKEN==="YOUR_GITHUB_PAT_TOKEN"){
-    alert("⚠️ Token set nahi hai!\n\nindex.html mein GITHUB_TOKEN ki jagah apna GitHub PAT paste karein.");
+  if(!WORKER_URL || WORKER_URL.includes("workers.dev")===false && !WORKER_URL.startsWith("http")){
+    alert("Worker URL set nahi hai!");
     return false;
   }
   try{
-    const r=await fetch(`https://api.github.com/repos/${REPO}/dispatches`,{
+    const r=await fetch(WORKER_URL,{
       method:"POST",
-      headers:{
-        "Accept":"application/vnd.github.v3+json",
-        "Authorization":"token "+GITHUB_TOKEN,
-        "Content-Type":"application/json"
-      },
+      headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
-        event_type:"manual_trade_action",
+        repo:REPO,
         client_payload:{action, ...payload, timestamp:Math.floor(Date.now()/1000)}
       })
     });
-    
-    if(r.status===204){
+    const data=await r.json();
+    if(data.success){
       alert(`✅ ${action==="close"?"Close":"Add"} command bhej di!\n1-2 minute mein update ho jayega.`);
       return true;
+    }else{
+      alert("❌ Failed (status "+(data.status||r.status)+")");
+      return false;
     }
-    
-    // ❌ Detailed error — ab pata chalega kya masla hai
-    let detail="";
-    try{detail=await r.text();}catch(e){}
-    let msg="";
-    if(r.status===401) msg="401 = Token GALAT ya EXPIRE ho gaya. Naya token banayein.";
-    else if(r.status===403) msg="403 = Token mein PERMISSION nahi. Naya token banayein (Contents: Read and write).";
-    else if(r.status===404) msg="404 = REPO naam galat hai. Check karein: "+REPO;
-    else if(r.status===422) msg="422 = Payload galat hai.";
-    else msg="Status "+r.status;
-    
-    alert("❌ FAILED\n\n"+msg+"\n\nRepo: "+REPO+"\nToken: "+GITHUB_TOKEN.slice(0,8)+"...");
-    return false;
   }catch(err){
-    alert("❌ Network Error: "+err.message+"\n\nInternet ya CORS issue ho sakta hai.");
+    alert("❌ Error: "+err.message);
     return false;
   }
 }
