@@ -11,8 +11,30 @@ import fcntl
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
-from price_validator import get_price_with_fallback
-from backup_manager import backup_state
+
+# ✅ AMENDMENT 1: Imports ko optional banaya (agar files nahi hain to fallback use hoga)
+try:
+    from price_validator import get_price_with_fallback
+    from backup_manager import backup_state
+    ENHANCEMENTS_AVAILABLE = True
+except ImportError:
+    ENHANCEMENTS_AVAILABLE = False
+    
+    # Fallback: Binance API se price lo
+    def get_price_with_fallback(sym, fallback):
+        """Fallback price fetcher if price_validator not available."""
+        try:
+            url = f"https://api.binance.com/api/v3/ticker/price?symbol={sym}"
+            with urllib.request.urlopen(url, timeout=10) as r:
+                return float(json.loads(r.read().decode())['price'])
+        except Exception:
+            return fallback
+    
+    # Fallback: Empty backup (no-op)
+    def backup_state(state_file):
+        """Fallback backup if backup_manager not available."""
+        pass
+
 
 def safe_file_update(state_file, update_fn):
     """Thread-safe file update with locking."""
@@ -45,6 +67,7 @@ def safe_file_update(state_file, update_fn):
     
     return False
 
+
 def handle_close(state, payload):
     """Handle manual close action."""
     sym = payload.get('sym', '').upper()
@@ -59,10 +82,16 @@ def handle_close(state, payload):
     buy = trade['side'] == 'BUY'
     
     current_price = payload.get('current_price')
+    
+    # ✅ AMENDMENT 2: Price validation ko safe banaya (try/except + fallback)
     if not current_price:
-        current_price = get_price_with_fallback(sym, trade['entry'])
+        try:
+            current_price = get_price_with_fallback(sym, trade['entry'])
+        except Exception:
+            current_price = trade['entry']
     
     if not current_price:
+        print(f"⚠️ Could not get price for {sym}, re-adding trade")
         state['open'][sym] = trade
         return state
     
@@ -84,12 +113,14 @@ def handle_close(state, payload):
         'entry': trade['entry'],
         'exit': current_price,
         'opened': int(trade['time']),
-        'closed': int(payload.get('timestamp', time.time()))
+        'closed': int(payload.get('timestamp', time.time())),
+        'source': 'dashboard'
     })
     del hist[:-1000]
     
     print(f"✅ Closed {sym} ({trade['side']}): PnL {pnl:+.2f}%")
     return state
+
 
 def handle_add(state, payload):
     """Handle manual add action."""
@@ -103,6 +134,7 @@ def handle_add(state, payload):
     tp = float(payload.get('tp', 0))
     
     if side not in ['BUY', 'SELL'] or entry <= 0 or sl <= 0 or tp <= 0:
+        print(f"⚠️ Invalid parameters for {sym}")
         return state
     
     state['open'][sym] = {
@@ -112,11 +144,15 @@ def handle_add(state, payload):
         'sl': sl,
         'tp': tp,
         'time': payload.get('timestamp', time.time()),
-        'grade': 'MANUAL'
+        'grade': 'MANUAL',
+        'source': 'dashboard'
     }
     
-    print(f"✅ Added manual signal: {sym} {side}")
+    state.setdefault('signals', {})[sym] = side
+    
+    print(f"✅ Added manual signal: {sym} {side} @ {entry}")
     return state
+
 
 def main():
     payload_str = os.environ.get('PAYLOAD', '{}')
@@ -129,6 +165,7 @@ def main():
     
     action = payload.get('action')
     if not action:
+        print("❌ No action specified")
         return
     
     state_file = 'data/state.json'
@@ -137,6 +174,7 @@ def main():
     
     print(f"📥 Processing: {action}")
     
+    # ✅ AMENDMENT 3: Backup ko safe banaya (already try/except mein tha, preserved)
     try:
         backup_state(state_file)
     except Exception:
@@ -153,6 +191,7 @@ def main():
         print(f"💾 State saved successfully")
     else:
         print(f"❌ Failed to save state")
+
 
 if __name__ == '__main__':
     main()
