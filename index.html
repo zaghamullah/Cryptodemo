@@ -175,7 +175,7 @@ async function callGitHubAPI(action, payload){
   try{
     const r=await fetch(WORKER_URL,{
       method:"POST",
-      headers:{"Content-Type":"application/json"},
+      headers:{"Content-Type":"text/plain"},
       body:JSON.stringify({
         repo:REPO,
         client_payload:{action, ...payload, timestamp:Math.floor(Date.now()/1000)}
