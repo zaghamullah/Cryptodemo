@@ -1,4 +1,4 @@
-name: Manual Trade Action
+name: Manual Trade Action (Add/Close from Dashboard)
 
 on:
   repository_dispatch:
@@ -10,37 +10,50 @@ permissions:
 jobs:
   update-state:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    
     steps:
-      - name: Checkout repo
+      - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
 
-      - name: Setup Python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
 
-      # STEP 1: Data branch se purani file uthao
-      - name: 1. Load data branch
+      # ✅ YEH STEP 'data' BRANCH KO LOAD KAREGA
+      - name: Load data branch
         run: |
           mkdir -p data
-          git fetch --depth=1 origin data
-          git archive FETCH_HEAD | tar -x -C data
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git fetch --depth=1 origin data
+            git archive FETCH_HEAD | tar -x -C data
+          fi
 
-      # STEP 2: Python script chalao (YEH SAB SE ZAROORI HAI!)
-      - name: 2. Run Python Script
+      - name: Update State Based on Dashboard Action
         env:
           PAYLOAD: ${{ toJson(github.event.client_payload) }}
-        run: python update_state.py
+        run: |
+          echo "📥 Received payload:"
+          echo "$PAYLOAD" | python -m json.tool
+          python update_state.py
 
-      # STEP 3: Nayi file wapis data branch par push karo
-      - name: 3. Push to data branch
+      # ✅ YEH STEP SIRF 'data' BRANCH PAR PUSH KAREGA (index.html ko touch nahi karega!)
+      - name: Save data to data branch
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd data
+          [ -f state.json ] || exit 0
+          rm -rf .git
           git init -q -b data
-          git config user.name "bot"
-          git config user.email "bot@bot.com"
+          git config user.name "dashboard-bot"
+          git config user.email "bot@github.com"
           git add -A
-          git commit -q -m "update state"
+          git commit -q -m "🤖 Dashboard: ${{ toJson(github.event.client_payload.action) }} ${{ toJson(github.event.client_payload.sym) }}"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" data
+          echo "✅ Signal pushed to data branch!"
